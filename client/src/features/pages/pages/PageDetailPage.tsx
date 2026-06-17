@@ -7,6 +7,7 @@ import {
 } from "@/features/blocks";
 import { useTabs } from "@/features/tabs";
 import { usePages } from "@/features/pages";
+import { Button } from "@/components/ui/button";
 
 function PageContent({ pageId }: { pageId: string }) {
   const { blocks, isLoading, nextCursor, loadMore } = usePageBlocks();
@@ -29,6 +30,7 @@ function PageContent({ pageId }: { pageId: string }) {
           {page?.title ?? "Sans titre"}
         </h1>
       </div>
+      <Button variant="outline">Button</Button>
 
       {/* Block list with infinite scroll */}
       <BlockList
