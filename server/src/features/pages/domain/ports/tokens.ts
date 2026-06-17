@@ -1,0 +1,1 @@
+export const PAGES_REPOSITORY = 'PAGES_REPOSITORY';

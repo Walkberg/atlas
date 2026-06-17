@@ -1,13 +1,77 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
+}
+
+// ---------------------------------------------------------------------------
+// User (minimal — auth sera ajouté plus tard)
+// ---------------------------------------------------------------------------
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pages Page[]
+}
+
+// ---------------------------------------------------------------------------
+// Page
+// ---------------------------------------------------------------------------
+model Page {
+  id         String   @id @default(cuid())
+  userId     String
+  title      String
+  icon       String?
+  cover      String?
+  isArchived Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user   User    @relation(fields: [userId], references: [id])
+  blocks Block[]
+}
+
+// ---------------------------------------------------------------------------
+// Block
+// ---------------------------------------------------------------------------
+model Block {
+  id          String    @id @default(cuid())
+  pageId      String
+  parentId    String?
+  type        BlockType
+  content     String
+  position    Float
+  hasChildren Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  page     Page    @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  parent   Block?  @relation("BlockChildren", fields: [parentId], references: [id])
+  children Block[] @relation("BlockChildren")
+
+  @@index([pageId])
+  @@index([parentId])
+  @@index([pageId, position])
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+enum BlockType {
+  PAGE
+  TEXT
+  H1
+  H2
+  H3
+  BULLET_LIST
+  NUMBER_LIST
+  QUOTE
 }

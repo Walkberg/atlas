@@ -1,10 +1,10 @@
+import 'dotenv/config';
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { PrismaModule } from './common/prisma.module';
+import { PagesModule } from './features/pages/pages.module';
+import { BlocksModule } from './features/blocks/blocks.module';
 
 @Module({
-  imports: [],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [PrismaModule, PagesModule, BlocksModule],
 })
 export class AppModule {}
