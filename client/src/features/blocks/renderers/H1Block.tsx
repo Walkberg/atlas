@@ -1,5 +1,13 @@
 import type { Block } from "../../types";
+import { useEditableBlock } from "./useEditableBlock";
 
 export function H1Block({ block }: { block: Block }) {
-  return <h1 className="text-3xl font-bold mt-6 mb-2">{block.content}</h1>;
+  const { ref, editableProps } = useEditableBlock(block.id, block.content);
+  return (
+    <h1
+      ref={ref as React.RefObject<HTMLHeadingElement>}
+      {...editableProps}
+      className="text-3xl font-bold mt-6 mb-2 outline-none"
+    />
+  );
 }

@@ -15,7 +15,10 @@ interface PageBlocksState {
   nextCursor: string | null;
   isLoading: boolean;
   loadMore: () => Promise<void>;
-  addBlock: (dto: Omit<CreateBlockDto, "pageId">) => Promise<void>;
+  addBlock: (dto: Omit<CreateBlockDto, "pageId">) => Promise<Block>;
+  focusBlockId: string | null;
+  setFocusBlockId: (id: string | null) => void;
+  updateBlockContent: (id: string, content: string) => Promise<void>;
 }
 
 const PageBlocksContext = createContext<PageBlocksState | null>(null);
@@ -31,6 +34,7 @@ export function PageBlocksProvider({
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [focusBlockId, setFocusBlockId] = useState<string | null>(null);
   const initialized = useRef(false);
 
   useEffect(() => {
@@ -68,13 +72,33 @@ export function PageBlocksProvider({
     async (dto: Omit<CreateBlockDto, "pageId">) => {
       const block = await api.create({ ...dto, pageId });
       setBlocks((prev) => [...prev, block]);
+      return block;
     },
     [api, pageId],
   );
 
+  const updateBlockContent = useCallback(
+    async (id: string, content: string) => {
+      await api.update(id, { content });
+      setBlocks((prev) =>
+        prev.map((b) => (b.id === id ? { ...b, content } : b)),
+      );
+    },
+    [api],
+  );
+
   return (
     <PageBlocksContext.Provider
-      value={{ blocks, nextCursor, isLoading, loadMore, addBlock }}
+      value={{
+        blocks,
+        nextCursor,
+        isLoading,
+        loadMore,
+        addBlock,
+        focusBlockId,
+        setFocusBlockId,
+        updateBlockContent,
+      }}
     >
       {children}
     </PageBlocksContext.Provider>

@@ -50,7 +50,7 @@ const BLOCK_OPTIONS: BlockTypeOption[] = [
 ];
 
 export function BlockInserter() {
-  const { addBlock } = usePageBlocks();
+  const { addBlock, setFocusBlockId } = usePageBlocks();
   const [value, setValue] = useState("");
   const [showCommand, setShowCommand] = useState(false);
   const [commandFilter, setCommandFilter] = useState("");
@@ -83,24 +83,25 @@ export function BlockInserter() {
         e.preventDefault();
         const content = value.trim();
         if (!content) return;
-        await addBlock({ type: BlockType.TEXT, content });
+        const block = await addBlock({ type: BlockType.TEXT, content });
         reset();
+        setFocusBlockId(block.id);
       }
       if (e.key === "Escape") {
         reset();
         inputRef.current?.blur();
       }
     },
-    [showCommand, value, addBlock, reset],
+    [showCommand, value, addBlock, reset, setFocusBlockId],
   );
 
   const handleSelectType = useCallback(
     async (type: BlockType) => {
-      await addBlock({ type, content: "" });
+      const block = await addBlock({ type, content: "" });
       reset();
-      inputRef.current?.blur();
+      setFocusBlockId(block.id);
     },
-    [addBlock, reset],
+    [addBlock, reset, setFocusBlockId],
   );
 
   // Close command menu when clicking outside
