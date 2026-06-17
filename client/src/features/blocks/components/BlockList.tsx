@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useBlocksApi } from "../providers/blocks-api-provider";
 import { BlockFactory } from "../block-factory/BlockFactory";
+import { BlockInserter } from "./BlockInserter";
 import type { Block } from "../types";
 
 function RecursiveBlock({ block }: { block: Block }) {
@@ -58,6 +59,7 @@ export function BlockList({
       {isLoading && (
         <p className="text-xs text-neutral-400 mt-4">Chargement…</p>
       )}
+      <BlockInserter />
     </div>
   );
 }

@@ -8,13 +8,14 @@ import {
   type ReactNode,
 } from "react";
 import { useBlocksApi } from "./blocks-api-provider";
-import type { Block } from "../types";
+import type { Block, CreateBlockDto } from "../types";
 
 interface PageBlocksState {
   blocks: Block[];
   nextCursor: string | null;
   isLoading: boolean;
   loadMore: () => Promise<void>;
+  addBlock: (dto: Omit<CreateBlockDto, "pageId">) => Promise<void>;
 }
 
 const PageBlocksContext = createContext<PageBlocksState | null>(null);
@@ -63,9 +64,17 @@ export function PageBlocksProvider({
     }
   }, [api, pageId, nextCursor, isLoading]);
 
+  const addBlock = useCallback(
+    async (dto: Omit<CreateBlockDto, "pageId">) => {
+      const block = await api.create({ ...dto, pageId });
+      setBlocks((prev) => [...prev, block]);
+    },
+    [api, pageId],
+  );
+
   return (
     <PageBlocksContext.Provider
-      value={{ blocks, nextCursor, isLoading, loadMore }}
+      value={{ blocks, nextCursor, isLoading, loadMore, addBlock }}
     >
       {children}
     </PageBlocksContext.Provider>

@@ -9,3 +9,4 @@ export {
 } from "./providers/page-blocks-provider";
 export { BlockFactory } from "./block-factory/BlockFactory";
 export { BlockList } from "./components/BlockList";
+export { BlockInserter } from "./components/BlockInserter";
