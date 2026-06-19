@@ -24,15 +24,12 @@ function PageContent({ pageId }: { pageId: string }) {
 
   return (
     <div className="flex flex-col h-full">
-      {/* Page title */}
       <div className="px-16 pt-12 pb-2">
         <h1 className="text-4xl font-bold text-neutral-900 outline-none">
           {page?.title ?? "Sans titre"}
         </h1>
       </div>
       <Button variant="outline">Button</Button>
-
-      {/* Block list with infinite scroll */}
       <BlockList
         blocks={blocks}
         isLoading={isLoading}
