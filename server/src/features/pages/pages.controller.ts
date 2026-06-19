@@ -16,8 +16,10 @@ import { CreatePageUseCase } from './application/use-cases/create-page.usecase';
 import { ListPagesUseCase } from './application/use-cases/list-pages.usecase';
 import { ArchivePageUseCase } from './application/use-cases/archive-page.usecase';
 import { UpdatePageTitleUseCase } from './application/use-cases/update-page-title.usecase';
+import { UpdatePageIconUseCase } from './application/use-cases/update-page-icon.usecase';
 import { CreatePageDto } from './dto/requests/create-page.dto';
 import { UpdatePageTitleDto } from './dto/requests/update-page-title.dto';
+import { UpdatePageIconDto } from './dto/requests/update-page-icon.dto';
 import {
   PageResponseDto,
   PageIdResponseDto,
@@ -33,6 +35,7 @@ export class PagesController {
     private readonly listPages: ListPagesUseCase,
     private readonly archivePage: ArchivePageUseCase,
     private readonly updatePageTitle: UpdatePageTitleUseCase,
+    private readonly updatePageIcon: UpdatePageIconUseCase,
   ) {}
 
   @Get()
@@ -59,6 +62,19 @@ export class PagesController {
       pageId: id,
       userId: MVP_USER_ID,
       title: dto.title,
+    });
+    return { success: true };
+  }
+
+  @Patch(':id/icon')
+  async updateIcon(
+    @Param('id') id: string,
+    @Body() dto: UpdatePageIconDto,
+  ): Promise<{ success: boolean }> {
+    await this.updatePageIcon.execute({
+      pageId: id,
+      userId: MVP_USER_ID,
+      icon: dto.icon ?? null,
     });
     return { success: true };
   }

@@ -16,3 +16,7 @@ export interface CreatePageDto {
 export interface UpdatePageTitleDto {
   title: string;
 }
+
+export interface UpdatePageIconDto {
+  icon: string | null;
+}

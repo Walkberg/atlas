@@ -39,4 +39,9 @@ export class Page {
     this.title = title;
     this.updatedAt = new Date();
   }
+
+  updateIcon(icon: string | null) {
+    this.icon = icon;
+    this.updatedAt = new Date();
+  }
 }

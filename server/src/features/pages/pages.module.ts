@@ -6,6 +6,7 @@ import { CreatePageUseCase } from './application/use-cases/create-page.usecase';
 import { ListPagesUseCase } from './application/use-cases/list-pages.usecase';
 import { ArchivePageUseCase } from './application/use-cases/archive-page.usecase';
 import { UpdatePageTitleUseCase } from './application/use-cases/update-page-title.usecase';
+import { UpdatePageIconUseCase } from './application/use-cases/update-page-icon.usecase';
 
 @Module({
   controllers: [PagesController],
@@ -15,6 +16,7 @@ import { UpdatePageTitleUseCase } from './application/use-cases/update-page-titl
     ListPagesUseCase,
     ArchivePageUseCase,
     UpdatePageTitleUseCase,
+    UpdatePageIconUseCase,
   ],
   exports: [ListPagesUseCase],
 })

@@ -16,6 +16,7 @@ interface PagesContextValue {
   refresh: () => Promise<void>;
   create: (title: string) => Promise<string>;
   updateTitle: (id: string, title: string) => Promise<void>;
+  updateIcon: (id: string, icon: string | null) => Promise<void>;
   archive: (id: string) => Promise<void>;
 }
 
@@ -69,9 +70,26 @@ export function PagesProvider({ children }: { children: ReactNode }) {
     [api],
   );
 
+  const updateIcon = useCallback(
+    async (id: string, icon: string | null) => {
+      await api.updateIcon(id, { icon });
+      setPages((prev) => prev.map((p) => (p.id === id ? { ...p, icon } : p)));
+    },
+    [api],
+  );
+
   return (
     <PagesContext.Provider
-      value={{ pages, isLoading, error, refresh, create, updateTitle, archive }}
+      value={{
+        pages,
+        isLoading,
+        error,
+        refresh,
+        create,
+        updateTitle,
+        updateIcon,
+        archive,
+      }}
     >
       {children}
     </PagesContext.Provider>
