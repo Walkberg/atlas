@@ -55,10 +55,16 @@ export function Sidebar() {
             }}
             className="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-neutral-700 hover:bg-neutral-200 transition-colors text-left"
           >
-            <FileTextIcon
-              size={13}
-              className="text-neutral-400 flex-shrink-0"
-            />
+            {page.icon ? (
+              <span className="text-sm leading-none flex-shrink-0 w-[13px] text-center">
+                {page.icon}
+              </span>
+            ) : (
+              <FileTextIcon
+                size={13}
+                className="text-neutral-400 flex-shrink-0"
+              />
+            )}
             <span className="truncate">{page.title || "Sans titre"}</span>
           </button>
         ))}
