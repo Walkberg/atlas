@@ -1,7 +1,7 @@
 import type { AxiosInstance } from "axios";
 import api from "@/app/api";
 import type { PagesApi } from "./pages-api.interface";
-import type { Page, CreatePageDto } from "../types";
+import type { Page, CreatePageDto, UpdatePageTitleDto } from "../types";
 
 interface PageDto {
   id: string;
@@ -46,5 +46,9 @@ export class HttpPagesApi implements PagesApi {
 
   async archive(id: string): Promise<void> {
     await this.http.delete(`/pages/${id}`);
+  }
+
+  async updateTitle(id: string, data: UpdatePageTitleDto): Promise<void> {
+    await this.http.patch(`/pages/${id}/title`, data);
   }
 }

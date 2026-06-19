@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Post,
+  Patch,
   Delete,
   Body,
   Param,
@@ -14,7 +15,9 @@ import { MVP_USER_ID } from '../../common/mvp-user';
 import { CreatePageUseCase } from './application/use-cases/create-page.usecase';
 import { ListPagesUseCase } from './application/use-cases/list-pages.usecase';
 import { ArchivePageUseCase } from './application/use-cases/archive-page.usecase';
+import { UpdatePageTitleUseCase } from './application/use-cases/update-page-title.usecase';
 import { CreatePageDto } from './dto/requests/create-page.dto';
+import { UpdatePageTitleDto } from './dto/requests/update-page-title.dto';
 import {
   PageResponseDto,
   PageIdResponseDto,
@@ -29,6 +32,7 @@ export class PagesController {
     private readonly createPage: CreatePageUseCase,
     private readonly listPages: ListPagesUseCase,
     private readonly archivePage: ArchivePageUseCase,
+    private readonly updatePageTitle: UpdatePageTitleUseCase,
   ) {}
 
   @Get()
@@ -44,6 +48,19 @@ export class PagesController {
       title: dto.title,
     });
     return PageIdResponseDto.from(page.id);
+  }
+
+  @Patch(':id/title')
+  async updateTitle(
+    @Param('id') id: string,
+    @Body() dto: UpdatePageTitleDto,
+  ): Promise<{ success: boolean }> {
+    await this.updatePageTitle.execute({
+      pageId: id,
+      userId: MVP_USER_ID,
+      title: dto.title,
+    });
+    return { success: true };
   }
 
   @Delete(':id')

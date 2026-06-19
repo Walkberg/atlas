@@ -34,4 +34,9 @@ export class Page {
     this.isArchived = true;
     this.updatedAt = new Date();
   }
+
+  updateTitle(title: string) {
+    this.title = title;
+    this.updatedAt = new Date();
+  }
 }

@@ -12,3 +12,7 @@ export interface Page {
 export interface CreatePageDto {
   title: string;
 }
+
+export interface UpdatePageTitleDto {
+  title: string;
+}
