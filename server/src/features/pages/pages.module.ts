@@ -18,6 +18,6 @@ import { UpdatePageIconUseCase } from './application/use-cases/update-page-icon.
     UpdatePageTitleUseCase,
     UpdatePageIconUseCase,
   ],
-  exports: [ListPagesUseCase],
+  exports: [ListPagesUseCase, CreatePageUseCase, UpdatePageTitleUseCase],
 })
 export class PagesModule {}

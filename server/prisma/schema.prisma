@@ -19,7 +19,8 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  pages Page[]
+  pages     Page[]
+  databases Database[]
 }
 
 // ---------------------------------------------------------------------------
@@ -35,8 +36,9 @@ model Page {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
-  user   User    @relation(fields: [userId], references: [id])
-  blocks Block[]
+  user        User          @relation(fields: [userId], references: [id])
+  blocks      Block[]
+  databaseRow DatabaseRow?
 }
 
 // ---------------------------------------------------------------------------
@@ -63,6 +65,103 @@ model Block {
 }
 
 // ---------------------------------------------------------------------------
+// Database
+// ---------------------------------------------------------------------------
+model Database {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String   @default("Sans titre")
+  icon      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user       User               @relation(fields: [userId], references: [id])
+  properties DatabaseProperty[]
+  rows       DatabaseRow[]
+  views      DatabaseView[]
+
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// DatabaseProperty (une colonne)
+// ---------------------------------------------------------------------------
+model DatabaseProperty {
+  id         String       @id @default(cuid())
+  databaseId String
+  name       String
+  type       PropertyType
+  position   Float
+  config     String       @default("{}") // JSON sérialisé (options SELECT, format NUMBER…)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  database Database       @relation(fields: [databaseId], references: [id], onDelete: Cascade)
+  cells    DatabaseCell[]
+
+  @@index([databaseId])
+  @@index([databaseId, position])
+}
+
+// ---------------------------------------------------------------------------
+// DatabaseRow (une ligne = une page)
+// ---------------------------------------------------------------------------
+model DatabaseRow {
+  id         String   @id @default(cuid())
+  databaseId String
+  pageId     String   @unique
+  position   Float
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  database Database       @relation(fields: [databaseId], references: [id], onDelete: Cascade)
+  page     Page           @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  cells    DatabaseCell[]
+
+  @@index([databaseId, position])
+  @@index([databaseId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// DatabaseCell (valeur EAV)
+// ---------------------------------------------------------------------------
+model DatabaseCell {
+  id         String   @id @default(cuid())
+  rowId      String
+  propertyId String
+  value      String   @default("{}") // JSON sérialisé
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  row      DatabaseRow      @relation(fields: [rowId], references: [id], onDelete: Cascade)
+  property DatabaseProperty @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@unique([rowId, propertyId])
+  @@index([rowId])
+  @@index([propertyId])
+  @@index([rowId, propertyId])
+}
+
+// ---------------------------------------------------------------------------
+// DatabaseView
+// ---------------------------------------------------------------------------
+model DatabaseView {
+  id                String   @id @default(cuid())
+  databaseId        String
+  name              String
+  type              ViewType @default(TABLE)
+  filters           String   @default("[]") // JSON
+  sorts             String   @default("[]") // JSON
+  visibleProperties String   @default("[]") // JSON array of propertyIds
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  database Database @relation(fields: [databaseId], references: [id], onDelete: Cascade)
+
+  @@index([databaseId])
+}
+
+// ---------------------------------------------------------------------------
 // Enums
 // ---------------------------------------------------------------------------
 enum BlockType {
@@ -74,4 +173,25 @@ enum BlockType {
   BULLET_LIST
   NUMBER_LIST
   QUOTE
+  DATABASE
+}
+
+enum PropertyType {
+  TITLE
+  TEXT
+  NUMBER
+  SELECT
+  MULTI_SELECT
+  DATE
+  CHECKBOX
+  URL
+  EMAIL
+  PHONE
+}
+
+enum ViewType {
+  TABLE
+  BOARD
+  CALENDAR
+  GALLERY
 }

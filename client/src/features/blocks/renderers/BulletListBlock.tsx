@@ -1,4 +1,4 @@
-import type { Block } from "../../types";
+import type { Block } from "../types";
 import { useEditableBlock } from "./useEditableBlock";
 
 export function BulletListBlock({ block }: { block: Block }) {

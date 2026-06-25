@@ -47,6 +47,11 @@ const BLOCK_OPTIONS: BlockTypeOption[] = [
     label: "Citation",
     description: "Mettre en valeur une citation",
   },
+  {
+    type: BlockType.DATABASE,
+    label: "Base de données",
+    description: "Tableau configurable avec propriétés",
+  },
 ];
 
 export function BlockInserter() {

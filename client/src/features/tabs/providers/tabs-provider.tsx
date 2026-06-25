@@ -34,7 +34,7 @@ export function TabsProvider({ children }: { children: ReactNode }) {
     (pageId: string) => {
       setTabs((prev) => prev.filter((t) => t.pageId !== pageId));
       if (activePageId === pageId) {
-        setActivePageId((prev) => {
+        setActivePageId(() => {
           const remaining = tabs.filter((t) => t.pageId !== pageId);
           return remaining.length > 0
             ? remaining[remaining.length - 1].pageId

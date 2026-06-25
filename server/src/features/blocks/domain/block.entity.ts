@@ -7,6 +7,7 @@ export enum BlockType {
   BULLET_LIST = 'BULLET_LIST',
   NUMBER_LIST = 'NUMBER_LIST',
   QUOTE = 'QUOTE',
+  DATABASE = 'DATABASE',
 }
 
 export interface BlockProps {

@@ -2,7 +2,7 @@ import { useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePages } from "@/features/pages";
 import { useTabs } from "@/features/tabs";
-import { PlusIcon, FileTextIcon, TrashIcon } from "lucide-react";
+import { PlusIcon, FileTextIcon } from "lucide-react";
 
 export function Sidebar() {
   const { pages, isLoading, create } = usePages();

@@ -1,6 +1,7 @@
-﻿import { RouterProvider } from "react-router-dom";
+import { RouterProvider } from "react-router-dom";
 import { PagesApiProvider, PagesProvider } from "@/features/pages";
 import { BlocksApiProvider } from "@/features/blocks";
+import { DatabasesApiProvider } from "@/features/databases";
 import { TabsProvider } from "@/features/tabs";
 import { router } from "@/app/router";
 
@@ -10,7 +11,9 @@ export default function App() {
       <PagesApiProvider>
         <PagesProvider>
           <BlocksApiProvider>
-            <RouterProvider router={router} />
+            <DatabasesApiProvider>
+              <RouterProvider router={router} />
+            </DatabasesApiProvider>
           </BlocksApiProvider>
         </PagesProvider>
       </PagesApiProvider>

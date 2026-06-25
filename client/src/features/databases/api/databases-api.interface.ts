@@ -1,0 +1,44 @@
+import type {
+  DatabaseProperty,
+  PropertyType,
+  PropertyConfig,
+  DatabaseRow,
+  DatabaseDetail,
+  CellValue,
+} from '../types';
+
+export interface DatabasesApi {
+  create(data: { title?: string }): Promise<{ id: string }>;
+  getById(
+    id: string,
+    opts?: { cursor?: string; limit?: number },
+  ): Promise<DatabaseDetail>;
+  updateDatabase(
+    id: string,
+    data: { title?: string; icon?: string | null },
+  ): Promise<void>;
+  deleteDatabase(id: string): Promise<void>;
+  
+  addProperty(
+    databaseId: string,
+    data: { name: string; type: PropertyType; config?: PropertyConfig },
+  ): Promise<DatabaseProperty>;
+  updateProperty(
+    propertyId: string,
+    data: { name?: string; config?: PropertyConfig },
+  ): Promise<DatabaseProperty>;
+  deleteProperty(propertyId: string): Promise<void>;
+  
+  createRow(databaseId: string): Promise<{ rowId: string; pageId: string }>;
+  listRows(
+    databaseId: string,
+    opts?: { cursor?: string; limit?: number },
+  ): Promise<{ items: DatabaseRow[]; nextCursor: string | null }>;
+  deleteRow(rowId: string): Promise<void>;
+  
+  updateCell(
+    rowId: string,
+    propertyId: string,
+    value: CellValue,
+  ): Promise<void>;
+}
