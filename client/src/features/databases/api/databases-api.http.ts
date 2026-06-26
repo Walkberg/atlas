@@ -58,7 +58,7 @@ export class HttpDatabasesApi implements DatabasesApi {
 
   async updateProperty(
     propertyId: string,
-    data: { name?: string; config?: PropertyConfig },
+    data: { name?: string; type?: PropertyType; config?: PropertyConfig },
   ): Promise<DatabaseProperty> {
     const res = await this.http.patch<DatabaseProperty>(
       `/properties/${propertyId}`,

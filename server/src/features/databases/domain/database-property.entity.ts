@@ -60,6 +60,11 @@ export class DatabaseProperty {
     this.updatedAt = new Date();
   }
 
+  updateType(type: PropertyType): void {
+    this.type = type;
+    this.updatedAt = new Date();
+  }
+
   updateConfig(config: PropertyConfig): void {
     this.config = config;
     this.updatedAt = new Date();

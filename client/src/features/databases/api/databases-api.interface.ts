@@ -25,7 +25,7 @@ export interface DatabasesApi {
   ): Promise<DatabaseProperty>;
   updateProperty(
     propertyId: string,
-    data: { name?: string; config?: PropertyConfig },
+    data: { name?: string; type?: PropertyType; config?: PropertyConfig },
   ): Promise<DatabaseProperty>;
   deleteProperty(propertyId: string): Promise<void>;
   

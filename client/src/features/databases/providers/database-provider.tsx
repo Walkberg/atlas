@@ -28,7 +28,7 @@ interface DatabaseContextValue {
   
   refresh: () => Promise<void>;
   addProperty: (data: { name: string; type: PropertyType; config?: PropertyConfig }) => Promise<void>;
-  updateProperty: (id: string, data: { name?: string; config?: PropertyConfig }) => Promise<void>;
+  updateProperty: (id: string, data: { name?: string; type?: PropertyType; config?: PropertyConfig }) => Promise<void>;
   deleteProperty: (id: string) => Promise<void>;
   addRow: () => Promise<void>;
   loadMoreRows: () => Promise<void>;
@@ -85,7 +85,7 @@ export function DatabaseProvider({
     setProperties((prev) => [...prev, prop]);
   };
 
-  const updateProperty = async (id: string, data: { name?: string; config?: PropertyConfig }) => {
+  const updateProperty = async (id: string, data: { name?: string; type?: PropertyType; config?: PropertyConfig }) => {
     const prop = await api.updateProperty(id, data);
     setProperties((prev) => prev.map((p) => (p.id === id ? prop : p)));
   };
