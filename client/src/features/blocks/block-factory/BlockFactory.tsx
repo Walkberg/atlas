@@ -1,8 +1,26 @@
+import { GripVertical } from "lucide-react";
 import type { Block } from "../types";
 import { blockRegistry } from "./registry";
+import { useState } from "react";
 
 export function BlockFactory({ block }: { block: Block }) {
+  const [hovered, setHovered] = useState(false);
+
   const Component = blockRegistry[block.type];
   if (!Component) return null;
-  return <Component block={block} />;
+  return (
+    <div
+      className="flex flex-row gap-2  items-start justify-start"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <div
+        className={`flex items-center justify-center w-6 h-6 cursor-grab ${hovered ? "opacity-100" : "opacity-0"} transition-opacity duration-200`}
+      >
+        <GripVertical size={16} />
+      </div>
+
+      <Component block={block} />
+    </div>
+  );
 }

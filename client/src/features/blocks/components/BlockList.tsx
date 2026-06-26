@@ -2,9 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useBlocksApi } from "../providers/blocks-api-provider";
 import { BlockFactory } from "../block-factory/BlockFactory";
 import { BlockInserter } from "./BlockInserter";
-import { DatabaseBlock } from "../../databases/components/DatabaseBlock";
 import type { Block } from "../types";
-import { BlockType } from "../types";
 
 function RecursiveBlock({ block }: { block: Block }) {
   const api = useBlocksApi();
@@ -16,12 +14,7 @@ function RecursiveBlock({ block }: { block: Block }) {
   }, [api, block.id, block.hasChildren]);
 
   const renderBlock = (block: Block) => {
-    switch (block.type) {
-      case BlockType.DATABASE:
-        return <DatabaseBlock key={block.id} block={block} />;
-      default:
-        return <BlockFactory block={block} />;
-    }
+    return <BlockFactory block={block} />;
   };
 
   return (
