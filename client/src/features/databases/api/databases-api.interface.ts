@@ -5,6 +5,8 @@ import type {
   DatabaseRow,
   DatabaseDetail,
   CellValue,
+  DatabaseFilter,
+  DatabaseSort,
 } from '../types';
 
 export interface DatabasesApi {
@@ -18,6 +20,15 @@ export interface DatabasesApi {
     data: { title?: string; icon?: string | null },
   ): Promise<void>;
   deleteDatabase(id: string): Promise<void>;
+  updateView(
+    viewId: string,
+    data: {
+      name?: string;
+      filters?: DatabaseFilter[];
+      sorts?: DatabaseSort[];
+      visibleProperties?: string[];
+    },
+  ): Promise<void>;
   
   addProperty(
     databaseId: string,

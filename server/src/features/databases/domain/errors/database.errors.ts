@@ -19,6 +19,13 @@ export class DatabaseRowNotFoundError extends Error {
   }
 }
 
+export class DatabaseViewNotFoundError extends Error {
+  constructor(id: string) {
+    super(`DatabaseView not found: ${id}`);
+    this.name = 'DatabaseViewNotFoundError';
+  }
+}
+
 export class CannotDeleteTitlePropertyError extends Error {
   constructor() {
     super('Cannot delete the TITLE property — it is required');

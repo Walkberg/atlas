@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PagesModule } from '../pages/pages.module';
 import { DatabasesController } from './databases.controller';
+import { DatabaseViewsController } from './database-views.controller';
 import { PropertiesController } from './properties.controller';
 import { RowsController } from './rows.controller';
 import { DATABASES_REPOSITORY, PROPERTIES_REPOSITORY, ROWS_REPOSITORY } from './domain/ports/tokens';
@@ -18,10 +19,11 @@ import { CreateRowUseCase } from './application/use-cases/create-row.usecase';
 import { ListRowsUseCase } from './application/use-cases/list-rows.usecase';
 import { DeleteRowUseCase } from './application/use-cases/delete-row.usecase';
 import { UpdateCellUseCase } from './application/use-cases/update-cell.usecase';
+import { UpdateDatabaseViewUseCase } from './application/use-cases/update-database-view.usecase';
 
 @Module({
   imports: [PagesModule], // We need CreatePageUseCase and UpdatePageTitleUseCase
-  controllers: [DatabasesController, PropertiesController, RowsController],
+  controllers: [DatabasesController, DatabaseViewsController, PropertiesController, RowsController],
   providers: [
     { provide: DATABASES_REPOSITORY, useClass: PrismaDatabaseRepository },
     { provide: PROPERTIES_REPOSITORY, useClass: PrismaPropertyRepository },
@@ -37,6 +39,7 @@ import { UpdateCellUseCase } from './application/use-cases/update-cell.usecase';
     ListRowsUseCase,
     DeleteRowUseCase,
     UpdateCellUseCase,
+    UpdateDatabaseViewUseCase,
   ],
 })
 export class DatabasesModule {}

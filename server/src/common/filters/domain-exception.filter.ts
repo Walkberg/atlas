@@ -9,6 +9,11 @@ import type { Response } from 'express';
 const HTTP_STATUS_MAP: Record<string, number> = {
   PageNotFoundError: HttpStatus.NOT_FOUND,
   BlockNotFoundError: HttpStatus.NOT_FOUND,
+  DatabaseNotFoundError: HttpStatus.NOT_FOUND,
+  DatabasePropertyNotFoundError: HttpStatus.NOT_FOUND,
+  DatabaseRowNotFoundError: HttpStatus.NOT_FOUND,
+  DatabaseViewNotFoundError: HttpStatus.NOT_FOUND,
+  CannotDeleteTitlePropertyError: HttpStatus.BAD_REQUEST,
   NotPageOwnerError: HttpStatus.FORBIDDEN,
 };
 

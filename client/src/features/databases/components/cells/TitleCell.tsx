@@ -5,9 +5,11 @@ import { useNavigate } from "react-router-dom";
 
 export function TitleCell({
   value,
+  pageId,
   onChange,
 }: {
   value: string;
+  pageId: string;
   onChange: (v: string) => void;
 }) {
   const [hovered, setHovered] = useState(false);
@@ -37,7 +39,7 @@ export function TitleCell({
         className={hovered ? "opacity-100" : "opacity-0"}
         variant="outline"
         onClick={() => {
-          navigate(`/notes/${page.id}`);
+          navigate(`/notes/${pageId}`);
         }}
       >
         Open

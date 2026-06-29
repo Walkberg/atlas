@@ -86,12 +86,33 @@ export class PrismaPropertyRepository implements IPropertyRepository {
     });
   }
 
+  async findViewById(id: string): Promise<DatabaseView | null> {
+    const record = await this.prisma.databaseView.findUnique({
+      where: { id },
+    });
+    return record ? this.viewToDomain(record) : null;
+  }
+
   async findViewsByDatabaseId(databaseId: string): Promise<DatabaseView[]> {
     const records = await this.prisma.databaseView.findMany({
       where: { databaseId },
       orderBy: { createdAt: 'asc' },
     });
     return records.map((r) => this.viewToDomain(r));
+  }
+
+  async updateView(view: DatabaseView): Promise<void> {
+    await this.prisma.databaseView.update({
+      where: { id: view.id },
+      data: {
+        name: view.name,
+        type: view.type,
+        filters: JSON.stringify(view.filters),
+        sorts: JSON.stringify(view.sorts),
+        visibleProperties: JSON.stringify(view.visibleProperties),
+        updatedAt: view.updatedAt,
+      },
+    });
   }
 
   private toDomain(record: PrismaProperty): DatabaseProperty {

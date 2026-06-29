@@ -7,16 +7,18 @@ import { NumberCell } from "./cells/NumberCell";
 
 interface Props {
   property: DatabaseProperty;
+  pageId: string;
   value: CellValue;
   onChange: (value: CellValue) => void;
 }
 
-export function DatabaseTableCell({ property, value, onChange }: Props) {
+export function DatabaseTableCell({ property, pageId, value, onChange }: Props) {
   switch (property.type) {
     case "TITLE":
       return (
         <TitleCell
           value={(value?.value as string) || ""}
+          pageId={pageId}
           onChange={(v) => onChange({ value: v })}
         />
       );

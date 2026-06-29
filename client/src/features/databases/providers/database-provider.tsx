@@ -4,6 +4,7 @@ import {
   useEffect,
   useState,
   useCallback,
+  useMemo,
   type ReactNode,
 } from 'react';
 import { useDatabasesApi } from './databases-api-provider';
@@ -15,6 +16,8 @@ import type {
   PropertyType,
   PropertyConfig,
   CellValue,
+  DatabaseFilter,
+  DatabaseSort,
 } from '../types';
 
 interface DatabaseContextValue {
@@ -22,6 +25,7 @@ interface DatabaseContextValue {
   properties: DatabaseProperty[];
   views: DatabaseView[];
   rows: DatabaseRow[];
+  activeView: DatabaseView | null;
   nextCursor: string | null;
   isLoading: boolean;
   error: string | null;
@@ -30,6 +34,7 @@ interface DatabaseContextValue {
   addProperty: (data: { name: string; type: PropertyType; config?: PropertyConfig }) => Promise<void>;
   updateProperty: (id: string, data: { name?: string; type?: PropertyType; config?: PropertyConfig }) => Promise<void>;
   deleteProperty: (id: string) => Promise<void>;
+  updateActiveView: (data: { filters?: DatabaseFilter[]; sorts?: DatabaseSort[] }) => Promise<void>;
   addRow: () => Promise<void>;
   loadMoreRows: () => Promise<void>;
   updateCell: (rowId: string, propertyId: string, value: CellValue) => Promise<void>;
@@ -52,6 +57,73 @@ export function DatabaseProvider({
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const activeView = views[0] ?? null;
+
+  const getComparableValue = useCallback(
+    (row: DatabaseRow, propertyId: string) => {
+      const property = properties.find((prop) => prop.id === propertyId);
+      if (!property) return '';
+
+      const cell = row.cells[propertyId] ?? {};
+      if (property.type === 'TITLE') {
+        return (cell.value as string | undefined) || row.page.title || '';
+      }
+      if (property.type === 'CHECKBOX') {
+        return Boolean(cell.checked);
+      }
+      if (property.type === 'NUMBER') {
+        return typeof cell.value === 'number' ? cell.value : Number(cell.value ?? 0);
+      }
+      if (property.type === 'SELECT') {
+        const optionId = cell.optionId as string | undefined;
+        return property.config.options?.find((option) => option.id === optionId)?.label ?? '';
+      }
+      return String(cell.value ?? '');
+    },
+    [properties],
+  );
+
+  const displayedRows = useMemo(() => {
+    const filters = activeView?.filters ?? [];
+    const sorts = activeView?.sorts ?? [];
+
+    const filtered = rows.filter((row) =>
+      filters.every((filter) => {
+        const value = getComparableValue(row, filter.propertyId);
+        const normalizedValue = String(value).toLocaleLowerCase();
+        const normalizedFilter = String(filter.value ?? '').toLocaleLowerCase();
+        const isEmpty = value === null || value === undefined || normalizedValue.trim() === '';
+
+        if (filter.operator === 'isEmpty') return isEmpty;
+        if (filter.operator === 'isNotEmpty') return !isEmpty;
+        if (filter.operator === 'equals') return normalizedValue === normalizedFilter;
+        if (filter.operator === 'notEquals') return normalizedValue !== normalizedFilter;
+        if (filter.operator === 'contains') return normalizedValue.includes(normalizedFilter);
+        return true;
+      }),
+    );
+
+    return [...filtered].sort((a, b) => {
+      for (const sort of sorts) {
+        const left = getComparableValue(a, sort.propertyId);
+        const right = getComparableValue(b, sort.propertyId);
+        const modifier = sort.direction === 'asc' ? 1 : -1;
+
+        if (typeof left === 'number' && typeof right === 'number') {
+          if (left !== right) return (left - right) * modifier;
+          continue;
+        }
+
+        const comparison = String(left).localeCompare(String(right), undefined, {
+          numeric: true,
+          sensitivity: 'base',
+        });
+        if (comparison !== 0) return comparison * modifier;
+      }
+      return a.position - b.position;
+    });
+  }, [activeView?.filters, activeView?.sorts, getComparableValue, rows]);
 
   const refresh = useCallback(async () => {
     setIsLoading(true);
@@ -93,6 +165,25 @@ export function DatabaseProvider({
   const deleteProperty = async (id: string) => {
     await api.deleteProperty(id);
     setProperties((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  const updateActiveView = async (data: { filters?: DatabaseFilter[]; sorts?: DatabaseSort[] }) => {
+    if (!activeView) return;
+
+    const updatedView: DatabaseView = {
+      ...activeView,
+      filters: data.filters ?? activeView.filters,
+      sorts: data.sorts ?? activeView.sorts,
+    };
+
+    setViews((prev) => prev.map((view) => (view.id === activeView.id ? updatedView : view)));
+
+    try {
+      await api.updateView(activeView.id, data);
+    } catch (err) {
+      refresh();
+      throw err;
+    }
   };
 
   const addRow = async () => {
@@ -145,7 +236,8 @@ export function DatabaseProvider({
         database,
         properties,
         views,
-        rows,
+        rows: displayedRows,
+        activeView,
         nextCursor,
         isLoading,
         error,
@@ -153,6 +245,7 @@ export function DatabaseProvider({
         addProperty,
         updateProperty,
         deleteProperty,
+        updateActiveView,
         addRow,
         loadMoreRows,
         updateCell,

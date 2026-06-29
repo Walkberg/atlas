@@ -19,6 +19,7 @@ export function DatabaseTableRow({ row, properties }: Props) {
         >
           <DatabaseTableCell
             property={prop}
+            pageId={row.pageId}
             value={row.cells[prop.id] || {}}
             onChange={(value) => updateCell(row.id, prop.id, value)}
           />

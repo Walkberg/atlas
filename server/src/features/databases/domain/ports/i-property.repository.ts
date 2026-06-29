@@ -10,5 +10,7 @@ export interface IPropertyRepository {
   delete(id: string): Promise<void>;
   // Views
   saveView(view: DatabaseView): Promise<void>;
+  findViewById(id: string): Promise<DatabaseView | null>;
   findViewsByDatabaseId(databaseId: string): Promise<DatabaseView[]>;
+  updateView(view: DatabaseView): Promise<void>;
 }

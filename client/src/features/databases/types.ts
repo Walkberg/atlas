@@ -54,13 +54,35 @@ export interface DatabaseRow {
   cells: Record<string, CellValue>; // propertyId → value
 }
 
+export type DatabaseFilterOperator =
+  | 'equals'
+  | 'notEquals'
+  | 'contains'
+  | 'isEmpty'
+  | 'isNotEmpty';
+
+export interface DatabaseFilter {
+  id: string;
+  propertyId: string;
+  operator: DatabaseFilterOperator;
+  value: string | number | boolean | null;
+}
+
+export type DatabaseSortDirection = 'asc' | 'desc';
+
+export interface DatabaseSort {
+  id: string;
+  propertyId: string;
+  direction: DatabaseSortDirection;
+}
+
 export interface DatabaseView {
   id: string;
   databaseId: string;
   name: string;
   type: 'TABLE' | 'BOARD' | 'CALENDAR' | 'GALLERY';
-  filters: unknown[];
-  sorts: unknown[];
+  filters: DatabaseFilter[];
+  sorts: DatabaseSort[];
   visibleProperties: string[];
 }
 

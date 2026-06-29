@@ -8,6 +8,8 @@ import type {
   DatabaseRow,
   DatabaseDetail,
   CellValue,
+  DatabaseFilter,
+  DatabaseSort,
 } from '../types';
 
 export class HttpDatabasesApi implements DatabasesApi {
@@ -43,6 +45,18 @@ export class HttpDatabasesApi implements DatabasesApi {
 
   async deleteDatabase(id: string): Promise<void> {
     await this.http.delete(`/databases/${id}`);
+  }
+
+  async updateView(
+    viewId: string,
+    data: {
+      name?: string;
+      filters?: DatabaseFilter[];
+      sorts?: DatabaseSort[];
+      visibleProperties?: string[];
+    },
+  ): Promise<void> {
+    await this.http.patch(`/database-views/${viewId}`, data);
   }
 
   async addProperty(
