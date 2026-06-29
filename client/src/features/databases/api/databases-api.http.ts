@@ -10,6 +10,7 @@ import type {
   CellValue,
   DatabaseFilter,
   DatabaseSort,
+  Database,
 } from '../types';
 
 export class HttpDatabasesApi implements DatabasesApi {
@@ -17,6 +18,11 @@ export class HttpDatabasesApi implements DatabasesApi {
 
   constructor(http?: AxiosInstance) {
     this.http = http ?? api;
+  }
+
+  async list(): Promise<Database[]> {
+    const res = await this.http.get<Database[]>('/databases');
+    return res.data;
   }
 
   async create(data: { title?: string }): Promise<{ id: string }> {

@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseFilters, UsePipes, ValidationPipe } from '@nestjs/common';
 import { DomainExceptionFilter } from '../../common/filters/domain-exception.filter';
 import { CreateDatabaseUseCase } from './application/use-cases/create-database.usecase';
+import { ListDatabasesUseCase } from './application/use-cases/list-databases.usecase';
 import { GetDatabaseUseCase } from './application/use-cases/get-database.usecase';
 import { UpdateDatabaseUseCase } from './application/use-cases/update-database.usecase';
 import { DeleteDatabaseUseCase } from './application/use-cases/delete-database.usecase';
@@ -17,6 +18,7 @@ import { DatabaseView } from './domain/database-view.entity'; // Quick mapped re
 export class DatabasesController {
   constructor(
     private readonly createDatabase: CreateDatabaseUseCase,
+    private readonly listDatabases: ListDatabasesUseCase,
     private readonly getDatabase: GetDatabaseUseCase,
     private readonly updateDatabase: UpdateDatabaseUseCase,
     private readonly deleteDatabase: DeleteDatabaseUseCase,
@@ -26,6 +28,12 @@ export class DatabasesController {
   async create(@Body() dto: CreateDatabaseDto): Promise<{ id: string }> {
     const result = await this.createDatabase.execute(dto);
     return { id: result.database.id };
+  }
+
+  @Get()
+  async list(): Promise<DatabaseResponseDto[]> {
+    const databases = await this.listDatabases.execute();
+    return databases.map(DatabaseResponseDto.from);
   }
 
   @Get(':id')

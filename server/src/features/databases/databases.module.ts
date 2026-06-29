@@ -20,6 +20,7 @@ import { ListRowsUseCase } from './application/use-cases/list-rows.usecase';
 import { DeleteRowUseCase } from './application/use-cases/delete-row.usecase';
 import { UpdateCellUseCase } from './application/use-cases/update-cell.usecase';
 import { UpdateDatabaseViewUseCase } from './application/use-cases/update-database-view.usecase';
+import { ListDatabasesUseCase } from './application/use-cases/list-databases.usecase';
 
 @Module({
   imports: [PagesModule], // We need CreatePageUseCase and UpdatePageTitleUseCase
@@ -29,6 +30,7 @@ import { UpdateDatabaseViewUseCase } from './application/use-cases/update-databa
     { provide: PROPERTIES_REPOSITORY, useClass: PrismaPropertyRepository },
     { provide: ROWS_REPOSITORY, useClass: PrismaRowRepository },
     CreateDatabaseUseCase,
+    ListDatabasesUseCase,
     GetDatabaseUseCase,
     UpdateDatabaseUseCase,
     DeleteDatabaseUseCase,

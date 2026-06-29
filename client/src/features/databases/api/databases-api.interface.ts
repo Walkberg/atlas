@@ -7,9 +7,11 @@ import type {
   CellValue,
   DatabaseFilter,
   DatabaseSort,
+  Database,
 } from '../types';
 
 export interface DatabasesApi {
+  list(): Promise<Database[]>;
   create(data: { title?: string }): Promise<{ id: string }>;
   getById(
     id: string,

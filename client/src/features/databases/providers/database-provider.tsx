@@ -44,9 +44,13 @@ const DatabaseContext = createContext<DatabaseContextValue | null>(null);
 
 export function DatabaseProvider({
   databaseId,
+  view,
+  onViewChange,
   children,
 }: {
   databaseId: string;
+  view?: DatabaseView | null;
+  onViewChange?: (view: DatabaseView) => Promise<void> | void;
   children: ReactNode;
 }) {
   const api = useDatabasesApi();
@@ -58,7 +62,7 @@ export function DatabaseProvider({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const activeView = views[0] ?? null;
+  const activeView = view ?? views[0] ?? null;
 
   const getComparableValue = useCallback(
     (row: DatabaseRow, propertyId: string) => {
@@ -129,14 +133,7 @@ export function DatabaseProvider({
     setIsLoading(true);
     try {
       const data = await api.getById(databaseId);
-      setDatabase({
-        id: data.id,
-        userId: data.userId,
-        title: data.title,
-        icon: data.icon,
-        createdAt: data.createdAt,
-        updatedAt: data.updatedAt,
-      });
+      setDatabase(data.database);
       setProperties(data.properties);
       setViews(data.views);
       setRows(data.rows.items);
@@ -176,7 +173,12 @@ export function DatabaseProvider({
       sorts: data.sorts ?? activeView.sorts,
     };
 
-    setViews((prev) => prev.map((view) => (view.id === activeView.id ? updatedView : view)));
+    if (view && onViewChange) {
+      await onViewChange(updatedView);
+      return;
+    }
+
+    setViews((prev) => prev.map((item) => (item.id === activeView.id ? updatedView : item)));
 
     try {
       await api.updateView(activeView.id, data);

@@ -88,14 +88,14 @@ export interface DatabaseView {
 
 export interface Database {
   id: string;
-  userId: string;
   title: string;
   icon: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
-export interface DatabaseDetail extends Database {
+export interface DatabaseDetail {
+  database: Database;
   properties: DatabaseProperty[];
   views: DatabaseView[];
   rows: { items: DatabaseRow[]; nextCursor: string | null };
