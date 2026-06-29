@@ -5,6 +5,7 @@ import { PageIconPicker } from "./PageIconPicker";
 interface PageHeaderProps {
   title: string;
   icon: string | null;
+  autoFocus?: boolean;
   onTitleChange: (title: string) => void;
   onIconChange: (icon: string | null) => void;
 }
@@ -12,17 +13,33 @@ interface PageHeaderProps {
 export function PageHeader({
   title,
   icon,
+  autoFocus,
   onTitleChange,
   onIconChange,
 }: PageHeaderProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [isHovering, setIsHovering] = useState(false);
+  const didAutoFocus = useRef(false);
 
   useEffect(() => {
     if (titleRef.current && titleRef.current.textContent !== title) {
       titleRef.current.textContent = title;
     }
   }, [title]);
+
+  useEffect(() => {
+    if (autoFocus && !didAutoFocus.current && titleRef.current) {
+      didAutoFocus.current = true;
+      const el = titleRef.current;
+      el.focus();
+      // Select all text so the user can replace "Sans titre" immediately
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    }
+  }, [autoFocus]);
 
   const handleBlur = () => {
     const newTitle = titleRef.current?.textContent?.trim() ?? "";

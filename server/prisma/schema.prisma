@@ -29,6 +29,7 @@ model User {
 model Page {
   id         String   @id @default(cuid())
   userId     String
+  parentId   String?
   title      String
   icon       String?
   cover      String?
@@ -37,8 +38,12 @@ model Page {
   updatedAt  DateTime @updatedAt
 
   user        User          @relation(fields: [userId], references: [id])
+  parent      Page?         @relation("PageChildren", fields: [parentId], references: [id])
+  children    Page[]        @relation("PageChildren")
   blocks      Block[]
   databaseRow DatabaseRow?
+
+  @@index([parentId])
 }
 
 // ---------------------------------------------------------------------------

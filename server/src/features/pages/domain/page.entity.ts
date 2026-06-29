@@ -1,6 +1,7 @@
 export interface PageProps {
   id: string;
   userId: string;
+  parentId: string | null;
   title: string;
   icon: string | null;
   cover: string | null;
@@ -12,6 +13,7 @@ export interface PageProps {
 export class Page {
   readonly id: string;
   readonly userId: string;
+  readonly parentId: string | null;
   title: string;
   icon: string | null;
   cover: string | null;
@@ -22,6 +24,7 @@ export class Page {
   constructor(props: PageProps) {
     this.id = props.id;
     this.userId = props.userId;
+    this.parentId = props.parentId;
     this.title = props.title;
     this.icon = props.icon;
     this.cover = props.cover;

@@ -11,6 +11,7 @@ import type {
 interface PageDto {
   id: string;
   userId: string;
+  parentId: string | null;
   title: string;
   icon: string | null;
   cover: string | null;
@@ -23,6 +24,7 @@ function dtoToModel(dto: PageDto): Page {
   return {
     id: dto.id,
     userId: dto.userId,
+    parentId: dto.parentId,
     title: dto.title,
     icon: dto.icon,
     cover: dto.cover,

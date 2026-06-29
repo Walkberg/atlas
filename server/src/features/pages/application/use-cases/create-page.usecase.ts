@@ -6,6 +6,7 @@ import { Page } from '../../domain/page.entity';
 
 export interface CreatePageCommand {
   userId: string;
+  parentId?: string;
   title: string;
 }
 
@@ -20,6 +21,7 @@ export class CreatePageUseCase {
     const entity = new Page({
       id: randomUUID(),
       userId: command.userId,
+      parentId: command.parentId ?? null,
       title: command.title,
       icon: null,
       cover: null,

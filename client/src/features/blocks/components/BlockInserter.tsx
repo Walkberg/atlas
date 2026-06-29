@@ -1,4 +1,5 @@
 import { useRef, useState, useCallback, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   Command,
   CommandEmpty,
@@ -8,6 +9,8 @@ import {
 } from "@/components/ui/command";
 import { BlockType } from "../types";
 import { usePageBlocks } from "../providers/page-blocks-provider";
+import { usePages } from "@/features/pages";
+import { useTabs } from "@/features/tabs";
 
 interface BlockTypeOption {
   type: BlockType;
@@ -52,10 +55,19 @@ const BLOCK_OPTIONS: BlockTypeOption[] = [
     label: "Base de données",
     description: "Tableau configurable avec propriétés",
   },
+  {
+    type: BlockType.PAGE,
+    label: "Page",
+    description: "Créer une sous-page",
+  },
 ];
 
 export function BlockInserter() {
   const { addBlock, setFocusBlockId } = usePageBlocks();
+  const { create } = usePages();
+  const { openTab } = useTabs();
+  const navigate = useNavigate();
+  const { pageId } = useParams<{ pageId: string }>();
   const [value, setValue] = useState("");
   const [showCommand, setShowCommand] = useState(false);
   const [commandFilter, setCommandFilter] = useState("");
@@ -102,11 +114,20 @@ export function BlockInserter() {
 
   const handleSelectType = useCallback(
     async (type: BlockType) => {
+      if (type === BlockType.PAGE) {
+        if (!pageId) return;
+        reset();
+        const newPageId = await create("Sans titre", pageId);
+        await addBlock({ type: BlockType.PAGE, content: newPageId });
+        openTab({ pageId: newPageId, title: "Sans titre" });
+        navigate(`/notes/${newPageId}?focus=title`);
+        return;
+      }
       const block = await addBlock({ type, content: "" });
       reset();
       setFocusBlockId(block.id);
     },
-    [addBlock, reset, setFocusBlockId],
+    [addBlock, reset, setFocusBlockId, create, pageId, openTab, navigate],
   );
 
   // Close command menu when clicking outside

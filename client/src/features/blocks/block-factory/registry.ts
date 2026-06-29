@@ -8,6 +8,7 @@ import { H3Block } from "../renderers/H3Block";
 import { BulletListBlock } from "../renderers/BulletListBlock";
 import { NumberListBlock } from "../renderers/NumberListBlock";
 import { QuoteBlock } from "../renderers/QuoteBlock";
+import { PageBlock } from "../renderers/PageBlock";
 import { DatabaseBlock } from "@/features/databases/components/DatabaseBlock";
 
 type BlockRenderer = FC<{ block: Block }>;
@@ -20,5 +21,6 @@ export const blockRegistry: Partial<Record<BlockType, BlockRenderer>> = {
   [BlockType.BULLET_LIST]: BulletListBlock,
   [BlockType.NUMBER_LIST]: NumberListBlock,
   [BlockType.QUOTE]: QuoteBlock,
+  [BlockType.PAGE]: PageBlock,
   [BlockType.DATABASE]: DatabaseBlock,
 };

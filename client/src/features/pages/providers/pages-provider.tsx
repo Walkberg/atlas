@@ -14,7 +14,7 @@ interface PagesContextValue {
   isLoading: boolean;
   error: string | null;
   refresh: () => Promise<void>;
-  create: (title: string) => Promise<string>;
+  create: (title: string, parentId?: string) => Promise<string>;
   updateTitle: (id: string, title: string) => Promise<void>;
   updateIcon: (id: string, icon: string | null) => Promise<void>;
   archive: (id: string) => Promise<void>;
@@ -46,8 +46,8 @@ export function PagesProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   const create = useCallback(
-    async (title: string) => {
-      const { id } = await api.create({ title });
+    async (title: string, parentId?: string) => {
+      const { id } = await api.create({ title, parentId });
       await refresh();
       return id;
     },

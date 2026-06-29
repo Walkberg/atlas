@@ -26,6 +26,7 @@ export class PrismaPageRepository implements IPageRepository {
       data: {
         id: entity.id,
         userId: entity.userId,
+        parentId: entity.parentId,
         title: entity.title,
         icon: entity.icon,
         cover: entity.cover,
@@ -53,6 +54,7 @@ export class PrismaPageRepository implements IPageRepository {
     return new Page({
       id: record.id,
       userId: record.userId,
+      parentId: record.parentId,
       title: record.title,
       icon: record.icon,
       cover: record.cover,

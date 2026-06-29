@@ -49,6 +49,7 @@ export class PagesController {
     const page = await this.createPage.execute({
       userId: MVP_USER_ID,
       title: dto.title,
+      parentId: dto.parentId,
     });
     return PageIdResponseDto.from(page.id);
   }
