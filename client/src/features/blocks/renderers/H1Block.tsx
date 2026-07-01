@@ -14,7 +14,7 @@ export function H1Block({
     <h1
       ref={ref as React.RefObject<HTMLHeadingElement>}
       {...editableProps}
-      className="text-3xl font-bold mt-6 mb-2 outline-none"
+      className="flex-1 w-full text-3xl font-bold mt-1 mb-1 outline-none"
     />
   );
 }

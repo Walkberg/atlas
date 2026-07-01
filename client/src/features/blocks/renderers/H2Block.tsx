@@ -14,7 +14,7 @@ export function H2Block({
     <h2
       ref={ref as React.RefObject<HTMLHeadingElement>}
       {...editableProps}
-      className="text-2xl font-semibold mt-5 mb-2 outline-none"
+      className="flex-1 w-full text-2xl font-semibold mt-1 mb-1 outline-none"
     />
   );
 }
