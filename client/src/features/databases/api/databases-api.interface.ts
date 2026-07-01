@@ -8,7 +8,8 @@ import type {
   DatabaseFilter,
   DatabaseSort,
   Database,
-} from '../types';
+  SelectOption,
+} from "../types";
 
 export interface DatabasesApi {
   list(): Promise<Database[]>;
@@ -31,7 +32,7 @@ export interface DatabasesApi {
       visibleProperties?: string[];
     },
   ): Promise<void>;
-  
+
   addProperty(
     databaseId: string,
     data: { name: string; type: PropertyType; config?: PropertyConfig },
@@ -41,17 +42,27 @@ export interface DatabasesApi {
     data: { name?: string; type?: PropertyType; config?: PropertyConfig },
   ): Promise<DatabaseProperty>;
   deleteProperty(propertyId: string): Promise<void>;
-  
+
   createRow(databaseId: string): Promise<{ rowId: string; pageId: string }>;
   listRows(
     databaseId: string,
     opts?: { cursor?: string; limit?: number },
   ): Promise<{ items: DatabaseRow[]; nextCursor: string | null }>;
   deleteRow(rowId: string): Promise<void>;
-  
+
   updateCell(
     rowId: string,
     propertyId: string,
     value: CellValue,
   ): Promise<void>;
+
+  addSelectOption(
+    propertyId: string,
+    data: { label: string; color?: string },
+  ): Promise<SelectOption>;
+  updateSelectOption(
+    optionId: string,
+    data: { label?: string; color?: string },
+  ): Promise<SelectOption>;
+  deleteSelectOption(optionId: string): Promise<void>;
 }

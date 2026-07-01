@@ -18,6 +18,7 @@ import type {
   CellValue,
   DatabaseFilter,
   DatabaseSort,
+  SelectOption,
 } from "../types";
 import { useDebouncedCallback } from "@/hooks/useDeboucedCallback";
 
@@ -57,6 +58,18 @@ interface DatabaseContextValue {
     title?: string;
     icon?: string | null;
   }) => Promise<void>;
+
+  addSelectOption: (
+    propertyId: string,
+    label: string,
+    color?: string,
+  ) => Promise<SelectOption>;
+  updateSelectOption: (
+    propertyId: string,
+    optionId: string,
+    data: { label?: string; color?: string },
+  ) => Promise<void>;
+  deleteSelectOption: (propertyId: string, optionId: string) => Promise<void>;
 }
 
 const DatabaseContext = createContext<DatabaseContextValue | null>(null);
@@ -103,7 +116,7 @@ export function DatabaseProvider({
       if (property.type === "SELECT") {
         const optionId = cell.optionId as string | undefined;
         return (
-          property.config.options?.find((option) => option.id === optionId)
+          property.selectOptions.find((option) => option.id === optionId)
             ?.label ?? ""
         );
       }
@@ -134,6 +147,17 @@ export function DatabaseProvider({
           return normalizedValue !== normalizedFilter;
         if (filter.operator === "contains")
           return normalizedValue.includes(normalizedFilter);
+        if (filter.operator === "isAnyOf") {
+          const ids = Array.isArray(filter.value)
+            ? (filter.value as string[])
+            : [String(filter.value ?? "")];
+          const cellOptId = (
+            row.cells[filter.propertyId] as
+              | { optionId?: string | null }
+              | undefined
+          )?.optionId;
+          return ids.includes(cellOptId ?? "");
+        }
         return true;
       }),
     );
@@ -300,6 +324,75 @@ export function DatabaseProvider({
     setDatabase(() => ({ ...database, ...data }));
   };
 
+  const addSelectOption = async (
+    propertyId: string,
+    label: string,
+    color?: string,
+  ): Promise<SelectOption> => {
+    const option = await api.addSelectOption(propertyId, { label, color });
+    setProperties((prev) =>
+      prev.map((p) =>
+        p.id === propertyId
+          ? { ...p, selectOptions: [...p.selectOptions, option] }
+          : p,
+      ),
+    );
+    return option;
+  };
+
+  const updateSelectOption = async (
+    propertyId: string,
+    optionId: string,
+    data: { label?: string; color?: string },
+  ): Promise<void> => {
+    const updated = await api.updateSelectOption(optionId, data);
+    setProperties((prev) =>
+      prev.map((p) =>
+        p.id === propertyId
+          ? {
+              ...p,
+              selectOptions: p.selectOptions.map((o) =>
+                o.id === optionId ? updated : o,
+              ),
+            }
+          : p,
+      ),
+    );
+  };
+
+  const deleteSelectOption = async (
+    propertyId: string,
+    optionId: string,
+  ): Promise<void> => {
+    await api.deleteSelectOption(optionId);
+    // Remove from property
+    setProperties((prev) =>
+      prev.map((p) =>
+        p.id === propertyId
+          ? {
+              ...p,
+              selectOptions: p.selectOptions.filter((o) => o.id !== optionId),
+            }
+          : p,
+      ),
+    );
+    // Nullify cells referencing this option
+    setRows((prev) =>
+      prev.map((row) => {
+        const cell = row.cells[propertyId] as
+          | { optionId?: string | null }
+          | undefined;
+        if (cell?.optionId === optionId) {
+          return {
+            ...row,
+            cells: { ...row.cells, [propertyId]: { optionId: null } },
+          };
+        }
+        return row;
+      }),
+    );
+  };
+
   return (
     <DatabaseContext.Provider
       value={{
@@ -320,6 +413,9 @@ export function DatabaseProvider({
         loadMoreRows,
         updateCell,
         updateDatabase,
+        addSelectOption,
+        updateSelectOption,
+        deleteSelectOption,
       }}
     >
       {children}

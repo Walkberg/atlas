@@ -36,10 +36,12 @@ import { DatabaseLabelUpdater } from "./DatabaseLabelUpdater";
 const FILTER_OPERATORS: Array<{
   value: DatabaseFilterOperator;
   label: string;
+  types?: string[]; // if set, only show for these property types
 }> = [
   { value: "equals", label: "Egal a" },
   { value: "notEquals", label: "Different de" },
   { value: "contains", label: "Contient" },
+  { value: "isAnyOf", label: "Est l'un de", types: ["SELECT", "MULTI_SELECT"] },
   { value: "isEmpty", label: "Vide" },
   { value: "isNotEmpty", label: "Non vide" },
 ];
@@ -150,20 +152,44 @@ function FilterValueInput({
   }
 
   if (property?.type === "SELECT") {
-    return (
-      <select
-        value={String(filter.value ?? "")}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-8 rounded-md border bg-background px-2 text-sm outline-none"
-      >
-        <option value="">Option</option>
-        {property.config.options?.map((option) => (
-          <option key={option.id} value={option.label}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    );
+    if (filter.operator === "isAnyOf") {
+      const selectedIds = Array.isArray(filter.value)
+        ? (filter.value as string[])
+        : [];
+      return (
+        <div className="flex flex-wrap gap-1 border rounded-md p-1.5 min-h-[32px] col-span-full">
+          {property.selectOptions.length === 0 && (
+            <span className="text-xs text-muted-foreground">
+              Aucune option disponible
+            </span>
+          )}
+          {property.selectOptions.map((option) => {
+            const isChecked = selectedIds.includes(option.id);
+            return (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => {
+                  const next = isChecked
+                    ? selectedIds.filter((id) => id !== option.id)
+                    : [...selectedIds, option.id];
+                  onChange(next);
+                }}
+                className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border-2 transition-all"
+                style={{
+                  backgroundColor: option.color,
+                  color: "#111827",
+                  borderColor: isChecked ? "#374151" : "transparent",
+                  opacity: isChecked ? 1 : 0.5,
+                }}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+      );
+    }
   }
 
   return (
@@ -260,20 +286,37 @@ export function DatabaseViewControls() {
                 return (
                   <div
                     key={filter.id}
-                    className="grid gap-2 sm:grid-cols-[1fr_9rem_1fr_2rem]"
+                    className={`grid gap-2 ${filter.operator === "isAnyOf" ? "sm:grid-cols-[1fr_9rem_2rem]" : "sm:grid-cols-[1fr_9rem_1fr_2rem]"}`}
                   >
                     <PropertyPicker
                       properties={properties}
                       selectedPropertyId={filter.propertyId}
-                      onSelect={(propertyId) =>
+                      onSelect={(propertyId) => {
+                        const newProp = properties.find(
+                          (p) => p.id === propertyId,
+                        );
+                        const currentOp = filter.operator;
+                        const opStillValid = FILTER_OPERATORS.some(
+                          (op) =>
+                            op.value === currentOp &&
+                            (!op.types ||
+                              op.types.includes(newProp?.type ?? "")),
+                        );
                         setFilters(
                           filters.map((item) =>
                             item.id === filter.id
-                              ? { ...item, propertyId }
+                              ? {
+                                  ...item,
+                                  propertyId,
+                                  operator: opStillValid
+                                    ? currentOp
+                                    : "contains",
+                                  value: "",
+                                }
                               : item,
                           ),
-                        )
-                      }
+                        );
+                      }}
                     />
                     <select
                       value={filter.operator}
@@ -285,6 +328,8 @@ export function DatabaseViewControls() {
                                   ...item,
                                   operator: event.target
                                     .value as DatabaseFilterOperator,
+                                  value:
+                                    event.target.value === "isAnyOf" ? [] : "",
                                 }
                               : item,
                           ),
@@ -292,7 +337,14 @@ export function DatabaseViewControls() {
                       }
                       className="h-8 rounded-md border bg-background px-2 text-sm outline-none"
                     >
-                      {FILTER_OPERATORS.map((operator) => (
+                      {FILTER_OPERATORS.filter(
+                        (op) =>
+                          !op.types ||
+                          op.types.includes(
+                            properties.find((p) => p.id === filter.propertyId)
+                              ?.type ?? "",
+                          ),
+                      ).map((operator) => (
                         <option key={operator.value} value={operator.value}>
                           {operator.label}
                         </option>

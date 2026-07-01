@@ -1,23 +1,24 @@
 export type PropertyType =
-  | 'TITLE'
-  | 'TEXT'
-  | 'NUMBER'
-  | 'SELECT'
-  | 'MULTI_SELECT'
-  | 'DATE'
-  | 'CHECKBOX'
-  | 'URL'
-  | 'EMAIL'
-  | 'PHONE';
+  | "TITLE"
+  | "TEXT"
+  | "NUMBER"
+  | "SELECT"
+  | "MULTI_SELECT"
+  | "DATE"
+  | "CHECKBOX"
+  | "URL"
+  | "EMAIL"
+  | "PHONE";
 
 export interface SelectOption {
   id: string;
+  propertyId: string;
   label: string;
   color: string;
+  position: number;
 }
 
 export interface PropertyConfig {
-  options?: SelectOption[];
   format?: string;
   currency?: string;
 }
@@ -29,6 +30,7 @@ export interface DatabaseProperty {
   type: PropertyType;
   position: number;
   config: PropertyConfig;
+  selectOptions: SelectOption[];
   createdAt: string;
   updatedAt: string;
 }
@@ -55,20 +57,21 @@ export interface DatabaseRow {
 }
 
 export type DatabaseFilterOperator =
-  | 'equals'
-  | 'notEquals'
-  | 'contains'
-  | 'isEmpty'
-  | 'isNotEmpty';
+  | "equals"
+  | "notEquals"
+  | "contains"
+  | "isEmpty"
+  | "isNotEmpty"
+  | "isAnyOf";
 
 export interface DatabaseFilter {
   id: string;
   propertyId: string;
   operator: DatabaseFilterOperator;
-  value: string | number | boolean | null;
+  value: string | number | boolean | string[] | null;
 }
 
-export type DatabaseSortDirection = 'asc' | 'desc';
+export type DatabaseSortDirection = "asc" | "desc";
 
 export interface DatabaseSort {
   id: string;
@@ -80,7 +83,7 @@ export interface DatabaseView {
   id: string;
   databaseId: string;
   name: string;
-  type: 'TABLE' | 'BOARD' | 'CALENDAR' | 'GALLERY';
+  type: "TABLE" | "BOARD" | "CALENDAR" | "GALLERY";
   filters: DatabaseFilter[];
   sorts: DatabaseSort[];
   visibleProperties: string[];

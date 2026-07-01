@@ -1,3 +1,5 @@
+import type { SelectOption } from './select-option.entity';
+
 export enum PropertyType {
   TITLE = 'TITLE',
   TEXT = 'TEXT',
@@ -11,14 +13,7 @@ export enum PropertyType {
   PHONE = 'PHONE',
 }
 
-export interface SelectOption {
-  id: string;
-  label: string;
-  color: string;
-}
-
 export interface PropertyConfig {
-  options?: SelectOption[];
   format?: string;
   currency?: string;
 }
@@ -30,6 +25,7 @@ export interface DatabasePropertyProps {
   type: PropertyType;
   position: number;
   config: PropertyConfig;
+  selectOptions?: SelectOption[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -41,6 +37,7 @@ export class DatabaseProperty {
   type: PropertyType;
   position: number;
   config: PropertyConfig;
+  selectOptions: SelectOption[];
   readonly createdAt: Date;
   updatedAt: Date;
 
@@ -51,6 +48,7 @@ export class DatabaseProperty {
     this.type = props.type;
     this.position = props.position;
     this.config = props.config;
+    this.selectOptions = props.selectOptions ?? [];
     this.createdAt = props.createdAt;
     this.updatedAt = props.updatedAt;
   }

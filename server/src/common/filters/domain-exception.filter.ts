@@ -13,6 +13,7 @@ const HTTP_STATUS_MAP: Record<string, number> = {
   DatabasePropertyNotFoundError: HttpStatus.NOT_FOUND,
   DatabaseRowNotFoundError: HttpStatus.NOT_FOUND,
   DatabaseViewNotFoundError: HttpStatus.NOT_FOUND,
+  SelectOptionNotFoundError: HttpStatus.NOT_FOUND,
   CannotDeleteTitlePropertyError: HttpStatus.BAD_REQUEST,
   NotPageOwnerError: HttpStatus.FORBIDDEN,
 };

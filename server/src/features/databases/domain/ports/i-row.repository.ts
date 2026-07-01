@@ -30,6 +30,14 @@ export interface IRowRepository {
   delete(id: string): Promise<void>;
   // Cells
   saveCell(cell: DatabaseCell): Promise<void>;
-  upsertCell(rowId: string, propertyId: string, value: CellValue): Promise<void>;
+  upsertCell(
+    rowId: string,
+    propertyId: string,
+    value: CellValue,
+  ): Promise<void>;
   deleteCellsByPropertyId(propertyId: string): Promise<void>;
+  nullifySelectOptionInCells(
+    propertyId: string,
+    optionId: string,
+  ): Promise<void>;
 }

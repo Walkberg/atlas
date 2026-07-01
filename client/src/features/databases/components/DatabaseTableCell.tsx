@@ -4,6 +4,7 @@ import { TextCell } from "./cells/TextCell";
 import { CheckboxCell } from "./cells/CheckboxCell";
 import { SelectCell } from "./cells/SelectCell";
 import { NumberCell } from "./cells/NumberCell";
+import { useDatabase } from "../providers/database-provider";
 
 interface Props {
   property: DatabaseProperty;
@@ -12,7 +13,15 @@ interface Props {
   onChange: (value: CellValue) => void;
 }
 
-export function DatabaseTableCell({ property, pageId, value, onChange }: Props) {
+export function DatabaseTableCell({
+  property,
+  pageId,
+  value,
+  onChange,
+}: Props) {
+  const { addSelectOption, updateSelectOption, deleteSelectOption } =
+    useDatabase();
+
   switch (property.type) {
     case "TITLE":
       return (
@@ -40,8 +49,13 @@ export function DatabaseTableCell({ property, pageId, value, onChange }: Props) 
       return (
         <SelectCell
           optionId={(value?.optionId as string) || null}
-          options={property.config.options || []}
+          options={property.selectOptions}
           onChange={(v) => onChange({ optionId: v })}
+          onCreateOption={(label) => addSelectOption(property.id, label)}
+          onUpdateOption={(id, data) =>
+            updateSelectOption(property.id, id, data)
+          }
+          onDeleteOption={(id) => deleteSelectOption(property.id, id)}
         />
       );
     case "NUMBER":

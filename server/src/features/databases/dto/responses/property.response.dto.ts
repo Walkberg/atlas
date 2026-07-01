@@ -1,4 +1,9 @@
-import { DatabaseProperty, PropertyType, type PropertyConfig } from '../../domain/database-property.entity';
+import {
+  DatabaseProperty,
+  PropertyType,
+  type PropertyConfig,
+} from '../../domain/database-property.entity';
+import { SelectOptionResponseDto } from './select-option.response.dto';
 
 export class PropertyResponseDto {
   id: string;
@@ -7,6 +12,7 @@ export class PropertyResponseDto {
   type: PropertyType;
   position: number;
   config: PropertyConfig;
+  selectOptions: SelectOptionResponseDto[];
   createdAt: string;
   updatedAt: string;
 
@@ -18,6 +24,9 @@ export class PropertyResponseDto {
     dto.type = prop.type;
     dto.position = prop.position;
     dto.config = prop.config;
+    dto.selectOptions = (prop.selectOptions ?? []).map(
+      SelectOptionResponseDto.from,
+    );
     dto.createdAt = prop.createdAt.toISOString();
     dto.updatedAt = prop.updatedAt.toISOString();
     return dto;

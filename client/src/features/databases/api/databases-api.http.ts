@@ -1,6 +1,6 @@
-import type { AxiosInstance } from 'axios';
-import api from '@/app/api';
-import type { DatabasesApi } from './databases-api.interface';
+import type { AxiosInstance } from "axios";
+import api from "@/app/api";
+import type { DatabasesApi } from "./databases-api.interface";
 import type {
   DatabaseProperty,
   PropertyType,
@@ -11,7 +11,8 @@ import type {
   DatabaseFilter,
   DatabaseSort,
   Database,
-} from '../types';
+  SelectOption,
+} from "../types";
 
 export class HttpDatabasesApi implements DatabasesApi {
   private http: AxiosInstance;
@@ -21,12 +22,12 @@ export class HttpDatabasesApi implements DatabasesApi {
   }
 
   async list(): Promise<Database[]> {
-    const res = await this.http.get<Database[]>('/databases');
+    const res = await this.http.get<Database[]>("/databases");
     return res.data;
   }
 
   async create(data: { title?: string }): Promise<{ id: string }> {
-    const res = await this.http.post<{ id: string }>('/databases', data);
+    const res = await this.http.post<{ id: string }>("/databases", data);
     return res.data;
   }
 
@@ -37,8 +38,10 @@ export class HttpDatabasesApi implements DatabasesApi {
     const params: Record<string, string | number> = {};
     if (opts?.cursor) params.cursor = opts.cursor;
     if (opts?.limit) params.limit = opts.limit;
-    
-    const res = await this.http.get<DatabaseDetail>(`/databases/${id}`, { params });
+
+    const res = await this.http.get<DatabaseDetail>(`/databases/${id}`, {
+      params,
+    });
     return res.data;
   }
 
@@ -91,7 +94,9 @@ export class HttpDatabasesApi implements DatabasesApi {
     await this.http.delete(`/properties/${propertyId}`);
   }
 
-  async createRow(databaseId: string): Promise<{ rowId: string; pageId: string }> {
+  async createRow(
+    databaseId: string,
+  ): Promise<{ rowId: string; pageId: string }> {
     const res = await this.http.post<{ rowId: string; pageId: string }>(
       `/databases/${databaseId}/rows`,
     );
@@ -105,11 +110,11 @@ export class HttpDatabasesApi implements DatabasesApi {
     const params: Record<string, string | number> = {};
     if (opts?.cursor) params.cursor = opts.cursor;
     if (opts?.limit) params.limit = opts.limit;
-    
-    const res = await this.http.get<{ items: DatabaseRow[]; nextCursor: string | null }>(
-      `/databases/${databaseId}/rows`,
-      { params },
-    );
+
+    const res = await this.http.get<{
+      items: DatabaseRow[];
+      nextCursor: string | null;
+    }>(`/databases/${databaseId}/rows`, { params });
     return res.data;
   }
 
@@ -123,5 +128,31 @@ export class HttpDatabasesApi implements DatabasesApi {
     value: CellValue,
   ): Promise<void> {
     await this.http.patch(`/rows/${rowId}/cells/${propertyId}`, { value });
+  }
+
+  async addSelectOption(
+    propertyId: string,
+    data: { label: string; color?: string },
+  ): Promise<SelectOption> {
+    const res = await this.http.post<SelectOption>(
+      `/properties/${propertyId}/select-options`,
+      data,
+    );
+    return res.data;
+  }
+
+  async updateSelectOption(
+    optionId: string,
+    data: { label?: string; color?: string },
+  ): Promise<SelectOption> {
+    const res = await this.http.patch<SelectOption>(
+      `/select-options/${optionId}`,
+      data,
+    );
+    return res.data;
+  }
+
+  async deleteSelectOption(optionId: string): Promise<void> {
+    await this.http.delete(`/select-options/${optionId}`);
   }
 }

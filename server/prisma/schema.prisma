@@ -97,15 +97,34 @@ model DatabaseProperty {
   name       String
   type       PropertyType
   position   Float
-  config     String       @default("{}") // JSON sérialisé (options SELECT, format NUMBER…)
+  config     String       @default("{}") // JSON sérialisé (format NUMBER…)
   createdAt  DateTime     @default(now())
   updatedAt  DateTime     @updatedAt
 
-  database Database       @relation(fields: [databaseId], references: [id], onDelete: Cascade)
-  cells    DatabaseCell[]
+  database      Database       @relation(fields: [databaseId], references: [id], onDelete: Cascade)
+  cells         DatabaseCell[]
+  selectOptions SelectOption[]
 
   @@index([databaseId])
   @@index([databaseId, position])
+}
+
+// ---------------------------------------------------------------------------
+// SelectOption (options d'une propriété SELECT / MULTI_SELECT)
+// ---------------------------------------------------------------------------
+model SelectOption {
+  id         String   @id @default(cuid())
+  propertyId String
+  label      String
+  color      String   @default("#e5e7eb")
+  position   Float    @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  property DatabaseProperty @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+  @@index([propertyId, position])
 }
 
 // ---------------------------------------------------------------------------

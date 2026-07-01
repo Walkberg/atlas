@@ -144,4 +144,53 @@ export class PrismaRowRepository implements IRowRepository {
   async deleteCellsByPropertyId(propertyId: string): Promise<void> {
     await this.prisma.databaseCell.deleteMany({ where: { propertyId } });
   }
+
+  async nullifySelectOptionInCells(
+    propertyId: string,
+    optionId: string,
+  ): Promise<void> {
+    const cells = await this.prisma.databaseCell.findMany({
+      where: { propertyId },
+      select: { rowId: true, value: true },
+    });
+
+    const toNullify = cells.filter((c) => {
+      try {
+        const parsed = JSON.parse(c.value) as Record<string, unknown>;
+        return (
+          parsed['optionId'] === optionId ||
+          (Array.isArray(parsed['optionIds']) &&
+            (parsed['optionIds'] as string[]).includes(optionId))
+        );
+      } catch {
+        return false;
+      }
+    });
+
+    await Promise.all(
+      toNullify.map((c) => {
+        let newValue: Record<string, unknown>;
+        try {
+          const parsed = JSON.parse(c.value) as Record<string, unknown>;
+          if (parsed['optionId'] === optionId) {
+            newValue = { optionId: null };
+          } else if (Array.isArray(parsed['optionIds'])) {
+            newValue = {
+              optionIds: (parsed['optionIds'] as string[]).filter(
+                (id) => id !== optionId,
+              ),
+            };
+          } else {
+            newValue = parsed;
+          }
+        } catch {
+          newValue = { optionId: null };
+        }
+        return this.prisma.databaseCell.update({
+          where: { rowId_propertyId: { rowId: c.rowId, propertyId } },
+          data: { value: JSON.stringify(newValue), updatedAt: new Date() },
+        });
+      }),
+    );
+  }
 }
