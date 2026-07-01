@@ -177,6 +177,7 @@ model DatabaseView {
   filters           String   @default("[]") // JSON
   sorts             String   @default("[]") // JSON
   visibleProperties String   @default("[]") // JSON array of propertyIds
+  config            String   @default("{}") // JSON — board: { groupByPropertyId }
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 

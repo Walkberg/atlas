@@ -13,6 +13,7 @@ export interface DatabaseViewProps {
   filters: unknown[];
   sorts: unknown[];
   visibleProperties: string[];
+  config: Record<string, unknown>;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -25,6 +26,7 @@ export class DatabaseView {
   filters: unknown[];
   sorts: unknown[];
   visibleProperties: string[];
+  config: Record<string, unknown>;
   readonly createdAt: Date;
   updatedAt: Date;
 
@@ -36,6 +38,7 @@ export class DatabaseView {
     this.filters = props.filters;
     this.sorts = props.sorts;
     this.visibleProperties = props.visibleProperties;
+    this.config = props.config;
     this.createdAt = props.createdAt;
     this.updatedAt = props.updatedAt;
   }

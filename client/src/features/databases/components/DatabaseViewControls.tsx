@@ -32,6 +32,7 @@ import type {
 } from "../types";
 import { PROPERTY_TYPES } from "./PropertyMenu";
 import { DatabaseLabelUpdater } from "./DatabaseLabelUpdater";
+import { DatabaseLayoutSettings } from "./DatabaseLayoutSettings";
 
 const FILTER_OPERATORS: Array<{
   value: DatabaseFilterOperator;
@@ -206,6 +207,7 @@ export function DatabaseViewControls() {
   const { properties, activeView, updateActiveView } = useDatabase();
   const filters = activeView?.filters ?? [];
   const sorts = activeView?.sorts ?? [];
+  const viewType = activeView?.type ?? "TABLE";
 
   const firstProperty = properties[0];
 
@@ -243,8 +245,9 @@ export function DatabaseViewControls() {
   };
 
   return (
-    <div className="flex flex-row  items-center gap-2 border-x border-t rounded-t-md bg-background px-2 py-2">
+    <div className="flex flex-row flex-wrap items-center gap-2 border-x border-t rounded-t-md bg-background px-2 py-2">
       <DatabaseLabelUpdater />
+      <DatabaseLayoutSettings />
       <Popover>
         <PopoverTrigger asChild>
           <Button variant="outline" size="sm" aria-label="Filtrer les lignes">

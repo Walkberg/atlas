@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Database, Link2, Plus, Search } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { DatabaseProvider } from '../providers/database-provider';
-import { DatabaseTable } from './DatabaseTable';
-import { useDatabasesApi } from '../providers/databases-api-provider';
-import type { Block } from '../../blocks/types';
-import { usePageBlocks } from '../../blocks/providers/page-blocks-provider';
-import type { Database as DatabaseSummary, DatabaseView } from '../types';
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Database, Link2, Plus, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { DatabaseProvider } from "../providers/database-provider";
+import { DatabaseTable } from "./DatabaseTable";
+import { DatabaseBoard } from "./DatabaseBoard";
+import { useDatabasesApi } from "../providers/databases-api-provider";
+import type { Block } from "../../blocks/types";
+import { usePageBlocks } from "../../blocks/providers/page-blocks-provider";
+import type { Database as DatabaseSummary, DatabaseView } from "../types";
 
 interface Props {
   block: Block;
@@ -21,11 +22,12 @@ function createLocalView(databaseId: string): DatabaseView {
   return {
     id: `block-view-${globalThis.crypto?.randomUUID?.() ?? Date.now()}`,
     databaseId,
-    name: 'Vue locale',
-    type: 'TABLE',
+    name: "Vue locale",
+    type: "TABLE",
     filters: [],
     sorts: [],
     visibleProperties: [],
+    config: {},
   };
 }
 
@@ -41,7 +43,7 @@ export function DatabaseBlock({ block }: Props) {
   const content = useMemo(() => parseContent(block.content), [block.content]);
   const [databases, setDatabases] = useState<DatabaseSummary[]>([]);
   const [isLoadingDatabases, setIsLoadingDatabases] = useState(false);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const api = useDatabasesApi();
   const { updateBlockContent } = usePageBlocks();
@@ -70,7 +72,7 @@ export function DatabaseBlock({ block }: Props) {
   const createDatabase = useCallback(async () => {
     setIsCreating(true);
     try {
-      const res = await api.create({ title: 'Nouvelle Database' });
+      const res = await api.create({ title: "Nouvelle Database" });
       await attachDatabase(res.id);
     } finally {
       setIsCreating(false);
@@ -103,7 +105,7 @@ export function DatabaseBlock({ block }: Props) {
 
         <Button onClick={createDatabase} disabled={isCreating} size="sm">
           <Plus className="size-4" />
-          {isCreating ? 'Creation...' : 'Nouvelle base'}
+          {isCreating ? "Creation..." : "Nouvelle base"}
         </Button>
 
         <div className="mt-3 border-t pt-3">
@@ -134,7 +136,9 @@ export function DatabaseBlock({ block }: Props) {
                   className="flex w-full items-center gap-2 border-b px-3 py-2 text-left text-sm last:border-b-0 hover:bg-muted"
                 >
                   <Link2 className="size-4 text-muted-foreground" />
-                  <span className="truncate">{database.title || 'Sans titre'}</span>
+                  <span className="truncate">
+                    {database.title || "Sans titre"}
+                  </span>
                 </button>
               ))
             )}
@@ -151,7 +155,7 @@ export function DatabaseBlock({ block }: Props) {
         view={content.view}
         onViewChange={updateLocalView}
       >
-        <DatabaseTable />
+        {content.view?.type === "BOARD" ? <DatabaseBoard /> : <DatabaseTable />}
       </DatabaseProvider>
     </div>
   );

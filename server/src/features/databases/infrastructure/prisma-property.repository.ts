@@ -80,6 +80,7 @@ export class PrismaPropertyRepository implements IPropertyRepository {
         filters: JSON.stringify(view.filters),
         sorts: JSON.stringify(view.sorts),
         visibleProperties: JSON.stringify(view.visibleProperties),
+        config: JSON.stringify(view.config),
         createdAt: view.createdAt,
         updatedAt: view.updatedAt,
       },
@@ -110,6 +111,7 @@ export class PrismaPropertyRepository implements IPropertyRepository {
         filters: JSON.stringify(view.filters),
         sorts: JSON.stringify(view.sorts),
         visibleProperties: JSON.stringify(view.visibleProperties),
+        config: JSON.stringify(view.config),
         updatedAt: view.updatedAt,
       },
     });
@@ -138,10 +140,12 @@ export class PrismaPropertyRepository implements IPropertyRepository {
     let filters: unknown[] = [];
     let sorts: unknown[] = [];
     let visibleProperties: string[] = [];
+    let config: Record<string, unknown> = {};
     try {
       filters = JSON.parse(record.filters);
       sorts = JSON.parse(record.sorts);
       visibleProperties = JSON.parse(record.visibleProperties);
+      config = JSON.parse(record.config);
     } catch {
       // keep defaults
     }
@@ -153,6 +157,7 @@ export class PrismaPropertyRepository implements IPropertyRepository {
       filters,
       sorts,
       visibleProperties,
+      config,
       createdAt: record.createdAt,
       updatedAt: record.updatedAt,
     });

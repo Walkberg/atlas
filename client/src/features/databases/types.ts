@@ -87,6 +87,7 @@ export interface DatabaseView {
   filters: DatabaseFilter[];
   sorts: DatabaseSort[];
   visibleProperties: string[];
+  config: { groupByPropertyId?: string };
 }
 
 export interface Database {

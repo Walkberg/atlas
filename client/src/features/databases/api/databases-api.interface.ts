@@ -8,6 +8,7 @@ import type {
   DatabaseFilter,
   DatabaseSort,
   Database,
+  DatabaseView,
   SelectOption,
 } from "../types";
 
@@ -27,9 +28,11 @@ export interface DatabasesApi {
     viewId: string,
     data: {
       name?: string;
+      type?: DatabaseView["type"];
       filters?: DatabaseFilter[];
       sorts?: DatabaseSort[];
       visibleProperties?: string[];
+      config?: { groupByPropertyId?: string };
     },
   ): Promise<void>;
 

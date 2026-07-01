@@ -1,9 +1,13 @@
-import { IsArray, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsIn, IsObject, IsOptional, IsString } from 'class-validator';
 
 export class UpdateDatabaseViewDto {
   @IsOptional()
   @IsString()
   name?: string;
+
+  @IsOptional()
+  @IsIn(['TABLE', 'BOARD', 'CALENDAR', 'GALLERY'])
+  type?: 'TABLE' | 'BOARD' | 'CALENDAR' | 'GALLERY';
 
   @IsOptional()
   @IsArray()
@@ -16,4 +20,8 @@ export class UpdateDatabaseViewDto {
   @IsOptional()
   @IsArray()
   visibleProperties?: string[];
+
+  @IsOptional()
+  @IsObject()
+  config?: Record<string, unknown>;
 }

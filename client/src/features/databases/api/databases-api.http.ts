@@ -60,9 +60,11 @@ export class HttpDatabasesApi implements DatabasesApi {
     viewId: string,
     data: {
       name?: string;
+      type?: string;
       filters?: DatabaseFilter[];
       sorts?: DatabaseSort[];
       visibleProperties?: string[];
+      config?: { groupByPropertyId?: string };
     },
   ): Promise<void> {
     await this.http.patch(`/database-views/${viewId}`, data);

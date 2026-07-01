@@ -46,8 +46,10 @@ interface DatabaseContextValue {
   updateActiveView: (data: {
     filters?: DatabaseFilter[];
     sorts?: DatabaseSort[];
+    type?: DatabaseView["type"];
+    config?: DatabaseView["config"];
   }) => Promise<void>;
-  addRow: () => Promise<void>;
+  addRow: ({ cell }: { cell?: CellValue }) => Promise<void>;
   loadMoreRows: () => Promise<void>;
   updateCell: (
     rowId: string,
@@ -232,6 +234,8 @@ export function DatabaseProvider({
   const updateActiveView = async (data: {
     filters?: DatabaseFilter[];
     sorts?: DatabaseSort[];
+    type?: DatabaseView["type"];
+    config?: DatabaseView["config"];
   }) => {
     if (!activeView) return;
 
@@ -239,6 +243,8 @@ export function DatabaseProvider({
       ...activeView,
       filters: data.filters ?? activeView.filters,
       sorts: data.sorts ?? activeView.sorts,
+      type: data.type ?? activeView.type,
+      config: data.config ?? activeView.config,
     };
 
     if (view && onViewChange) {
@@ -251,14 +257,19 @@ export function DatabaseProvider({
     );
 
     try {
-      await api.updateView(activeView.id, data);
+      await api.updateView(activeView.id, {
+        filters: data.filters,
+        sorts: data.sorts,
+        ...(data.type !== undefined && { type: data.type }),
+        ...(data.config !== undefined && { config: data.config }),
+      });
     } catch (err) {
       refresh();
       throw err;
     }
   };
 
-  const addRow = async () => {
+  const addRow = async ({ cell }: { cell?: CellValue }) => {
     const { rowId, pageId } = await api.createRow(databaseId);
     // Optimistically add an empty row, or re-fetch. Easiest is to refresh or insert manually.
     // We'll insert an optimistic row.
@@ -267,7 +278,7 @@ export function DatabaseProvider({
       pageId: pageId,
       position: (rows[rows.length - 1]?.position ?? 0) + 1,
       page: { id: pageId, title: "", icon: null },
-      cells: {},
+      cells: { cell: cell ?? {} },
     };
     setRows((prev) => [...prev, newRow]);
   };

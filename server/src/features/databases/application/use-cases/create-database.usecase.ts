@@ -5,7 +5,10 @@ import { PROPERTIES_REPOSITORY } from '../../domain/ports/tokens';
 import type { IDatabaseRepository } from '../../domain/ports/i-database.repository';
 import type { IPropertyRepository } from '../../domain/ports/i-property.repository';
 import { Database } from '../../domain/database.entity';
-import { DatabaseProperty, PropertyType } from '../../domain/database-property.entity';
+import {
+  DatabaseProperty,
+  PropertyType,
+} from '../../domain/database-property.entity';
 import { DatabaseView, ViewType } from '../../domain/database-view.entity';
 import { MVP_USER_ID } from '../../../../common/mvp-user';
 
@@ -22,7 +25,8 @@ export interface CreateDatabaseResult {
 export class CreateDatabaseUseCase {
   constructor(
     @Inject(DATABASES_REPOSITORY) private readonly dbRepo: IDatabaseRepository,
-    @Inject(PROPERTIES_REPOSITORY) private readonly propRepo: IPropertyRepository,
+    @Inject(PROPERTIES_REPOSITORY)
+    private readonly propRepo: IPropertyRepository,
   ) {}
 
   async execute(command: CreateDatabaseCommand): Promise<CreateDatabaseResult> {
@@ -61,6 +65,7 @@ export class CreateDatabaseUseCase {
       filters: [],
       sorts: [],
       visibleProperties: [titleProperty.id],
+      config: {},
       createdAt: now,
       updatedAt: now,
     });
