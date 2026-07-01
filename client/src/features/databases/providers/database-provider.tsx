@@ -49,7 +49,7 @@ interface DatabaseContextValue {
     type?: DatabaseView["type"];
     config?: DatabaseView["config"];
   }) => Promise<void>;
-  addRow: ({ cell }: { cell?: CellValue }) => Promise<void>;
+  addRow: (initial?: { propertyId: string; value: CellValue }) => Promise<void>;
   loadMoreRows: () => Promise<void>;
   updateCell: (
     rowId: string,
@@ -269,18 +269,24 @@ export function DatabaseProvider({
     }
   };
 
-  const addRow = async ({ cell }: { cell?: CellValue }) => {
+  const addRow = async (initial?: { propertyId: string; value: CellValue }) => {
     const { rowId, pageId } = await api.createRow(databaseId);
-    // Optimistically add an empty row, or re-fetch. Easiest is to refresh or insert manually.
-    // We'll insert an optimistic row.
+    const initialCells = initial ? { [initial.propertyId]: initial.value } : {};
     const newRow: DatabaseRow = {
       id: rowId,
       pageId: pageId,
       position: (rows[rows.length - 1]?.position ?? 0) + 1,
       page: { id: pageId, title: "", icon: null },
-      cells: { cell: cell ?? {} },
+      cells: initialCells,
     };
     setRows((prev) => [...prev, newRow]);
+    if (initial) {
+      try {
+        await api.updateCell(rowId, initial.propertyId, initial.value);
+      } catch {
+        refresh();
+      }
+    }
   };
 
   const loadMoreRows = async () => {

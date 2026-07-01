@@ -1,7 +1,12 @@
 import { useMemo } from "react";
 import { useDatabase } from "../providers/database-provider";
 import { DatabaseViewControls } from "./DatabaseViewControls";
-import type { DatabaseRow, DatabaseProperty, SelectOption } from "../types";
+import type {
+  DatabaseRow,
+  DatabaseProperty,
+  SelectOption,
+  CellValue,
+} from "../types";
 import { Button } from "@/components/ui/button";
 
 interface BoardColumn {
@@ -198,12 +203,21 @@ export const BoardCollumnAdd = ({
 }) => {
   const { addRow } = useDatabase();
 
-  console.log("groupByProperty", groupByProperty);
-  console.log("column.key", column.key);
-
   const handleAddRow = async () => {
     try {
-      await addRow({ cell: { [groupByProperty?.name ?? ""]: column.key } });
+      if (!groupByProperty || column.key === "__none__") {
+        await addRow();
+        return;
+      }
+
+      let cellValue: CellValue;
+      if (groupByProperty.type === "SELECT") {
+        cellValue = { optionId: column.key };
+      } else {
+        cellValue = { value: column.key };
+      }
+
+      await addRow({ propertyId: groupByProperty.id, value: cellValue });
     } catch (error) {
       console.error("Error adding row:", error);
     }
@@ -216,7 +230,7 @@ export const BoardCollumnAdd = ({
       size="sm"
       className="w-full h-8 flex items-center justify-start"
     >
-      + New page
+      + Nouvelle page
     </Button>
   );
 };
