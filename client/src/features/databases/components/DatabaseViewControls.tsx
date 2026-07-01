@@ -207,7 +207,6 @@ export function DatabaseViewControls() {
   const { properties, activeView, updateActiveView } = useDatabase();
   const filters = activeView?.filters ?? [];
   const sorts = activeView?.sorts ?? [];
-  const viewType = activeView?.type ?? "TABLE";
 
   const firstProperty = properties[0];
 
