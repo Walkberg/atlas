@@ -11,7 +11,14 @@ import { QuoteBlock } from "../renderers/QuoteBlock";
 import { PageBlock } from "../renderers/PageBlock";
 import { DatabaseBlock } from "@/features/databases/components/DatabaseBlock";
 
-type BlockRenderer = FC<{ block: Block }>;
+export interface BlockRendererProps {
+  block: Block;
+  onEnter?: () => void;
+  onBackspaceEmpty?: () => void;
+  onSlashCommand?: (type: BlockType) => void;
+}
+
+type BlockRenderer = FC<BlockRendererProps>;
 
 export const blockRegistry: Partial<Record<BlockType, BlockRenderer>> = {
   [BlockType.TEXT]: TextBlock,

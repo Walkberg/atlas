@@ -49,4 +49,9 @@ export class Block {
     this.content = content;
     this.updatedAt = new Date();
   }
+
+  updateType(type: BlockType) {
+    this.type = type;
+    this.updatedAt = new Date();
+  }
 }

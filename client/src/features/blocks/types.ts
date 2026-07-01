@@ -27,10 +27,12 @@ export interface CreateBlockDto {
   parentId?: string | null;
   type: BlockType;
   content?: string;
+  afterBlockId?: string;
 }
 
 export interface UpdateBlockDto {
   content?: string;
+  type?: BlockType;
 }
 
 export interface BlockCursorPage {

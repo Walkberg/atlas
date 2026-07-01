@@ -2,8 +2,21 @@ import { GripVertical } from "lucide-react";
 import type { Block } from "../types";
 import { blockRegistry } from "./registry";
 import { useState } from "react";
+import type { BlockType } from "../types";
 
-export function BlockFactory({ block }: { block: Block }) {
+interface BlockFactoryProps {
+  block: Block;
+  onEnter?: () => void;
+  onBackspaceEmpty?: () => void;
+  onSlashCommand?: (type: BlockType) => void;
+}
+
+export function BlockFactory({
+  block,
+  onEnter,
+  onBackspaceEmpty,
+  onSlashCommand,
+}: BlockFactoryProps) {
   const [hovered, setHovered] = useState(false);
 
   const Component = blockRegistry[block.type];
@@ -20,7 +33,12 @@ export function BlockFactory({ block }: { block: Block }) {
         <GripVertical size={16} />
       </div>
 
-      <Component block={block} />
+      <Component
+        block={block}
+        onEnter={onEnter}
+        onBackspaceEmpty={onBackspaceEmpty}
+        onSlashCommand={onSlashCommand}
+      />
     </div>
   );
 }

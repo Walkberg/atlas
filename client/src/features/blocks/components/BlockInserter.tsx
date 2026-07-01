@@ -63,7 +63,7 @@ const BLOCK_OPTIONS: BlockTypeOption[] = [
 ];
 
 export function BlockInserter() {
-  const { addBlock, setFocusBlockId } = usePageBlocks();
+  const { addBlock, addChildBlock, setFocusBlockId } = usePageBlocks();
   const { create } = usePages();
   const { openTab } = useTabs();
   const navigate = useNavigate();
@@ -123,11 +123,28 @@ export function BlockInserter() {
         navigate(`/notes/${newPageId}?focus=title`);
         return;
       }
+      // For list types: create an empty parent container + first empty child
+      if (type === BlockType.BULLET_LIST || type === BlockType.NUMBER_LIST) {
+        const parent = await addBlock({ type, content: "" });
+        const child = await addChildBlock(parent.id, { type, content: "" });
+        reset();
+        setFocusBlockId(child.id);
+        return;
+      }
       const block = await addBlock({ type, content: "" });
       reset();
       setFocusBlockId(block.id);
     },
-    [addBlock, reset, setFocusBlockId, create, pageId, openTab, navigate],
+    [
+      addBlock,
+      addChildBlock,
+      reset,
+      setFocusBlockId,
+      create,
+      pageId,
+      openTab,
+      navigate,
+    ],
   );
 
   // Close command menu when clicking outside

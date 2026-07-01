@@ -9,6 +9,7 @@ export interface CreateBlockCommand {
   parentId?: string | null;
   type: BlockType;
   content?: string;
+  afterBlockId?: string;
 }
 
 @Injectable()
@@ -18,10 +19,33 @@ export class CreateBlockUseCase {
   ) {}
 
   async execute(command: CreateBlockCommand): Promise<Block> {
-    const lastPosition = await this.repo.getLastPositionForParent(
-      command.pageId,
-      command.parentId ?? null,
-    );
+    let position: number;
+
+    if (command.afterBlockId) {
+      const afterBlock = await this.repo.findById(command.afterBlockId);
+      if (afterBlock) {
+        const nextSibling = await this.repo.findSiblingAfter(
+          command.pageId,
+          afterBlock.parentId,
+          afterBlock.position,
+        );
+        const nextPosition =
+          nextSibling?.position ?? afterBlock.position + 1000;
+        position = (afterBlock.position + nextPosition) / 2;
+      } else {
+        position =
+          (await this.repo.getLastPositionForParent(
+            command.pageId,
+            command.parentId ?? null,
+          )) + 1;
+      }
+    } else {
+      position =
+        (await this.repo.getLastPositionForParent(
+          command.pageId,
+          command.parentId ?? null,
+        )) + 1;
+    }
 
     const now = new Date();
     const entity = new Block({
@@ -30,13 +54,19 @@ export class CreateBlockUseCase {
       parentId: command.parentId ?? null,
       type: command.type,
       content: command.content ?? '',
-      position: lastPosition + 1,
+      position,
       hasChildren: false,
       createdAt: now,
       updatedAt: now,
     });
 
     await this.repo.save(entity);
+
+    // Mark parent as having children
+    if (command.parentId) {
+      await this.repo.updateHasChildren(command.parentId, true);
+    }
+
     return entity;
   }
 }

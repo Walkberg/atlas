@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { useBlocksApi } from "./blocks-api-provider";
-import type { Block, CreateBlockDto } from "../types";
+import type { Block, BlockType, CreateBlockDto } from "../types";
 
 interface PageBlocksState {
   blocks: Block[];
@@ -16,6 +16,15 @@ interface PageBlocksState {
   isLoading: boolean;
   loadMore: () => Promise<void>;
   addBlock: (dto: Omit<CreateBlockDto, "pageId">) => Promise<Block>;
+  addChildBlock: (
+    parentId: string,
+    dto: Omit<CreateBlockDto, "pageId" | "parentId">,
+  ) => Promise<Block>;
+  deleteBlock: (id: string) => Promise<void>;
+  updateBlock: (
+    id: string,
+    updates: { content?: string; type?: BlockType },
+  ) => Promise<void>;
   focusBlockId: string | null;
   setFocusBlockId: (id: string | null) => void;
   updateBlockContent: (id: string, content: string) => Promise<void>;
@@ -71,10 +80,28 @@ export function PageBlocksProvider({
   const addBlock = useCallback(
     async (dto: Omit<CreateBlockDto, "pageId">) => {
       const block = await api.create({ ...dto, pageId });
-      setBlocks((prev) => [...prev, block]);
+      setBlocks((prev) => {
+        if (dto.afterBlockId) {
+          const idx = prev.findIndex((b) => b.id === dto.afterBlockId);
+          if (idx !== -1) {
+            const next = [...prev];
+            next.splice(idx + 1, 0, block);
+            return next;
+          }
+        }
+        return [...prev, block];
+      });
       return block;
     },
     [api, pageId],
+  );
+
+  const deleteBlock = useCallback(
+    async (id: string) => {
+      await api.delete(id);
+      setBlocks((prev) => prev.filter((b) => b.id !== id));
+    },
+    [api],
   );
 
   const updateBlockContent = useCallback(
@@ -82,6 +109,31 @@ export function PageBlocksProvider({
       await api.update(id, { content });
       setBlocks((prev) =>
         prev.map((b) => (b.id === id ? { ...b, content } : b)),
+      );
+    },
+    [api],
+  );
+
+  const addChildBlock = useCallback(
+    async (
+      parentId: string,
+      dto: Omit<CreateBlockDto, "pageId" | "parentId">,
+    ) => {
+      const block = await api.create({ ...dto, pageId, parentId });
+      // Mark parent as having children in root blocks state
+      setBlocks((prev) =>
+        prev.map((b) => (b.id === parentId ? { ...b, hasChildren: true } : b)),
+      );
+      return block;
+    },
+    [api, pageId],
+  );
+
+  const updateBlock = useCallback(
+    async (id: string, updates: { content?: string; type?: BlockType }) => {
+      await api.update(id, updates);
+      setBlocks((prev) =>
+        prev.map((b) => (b.id === id ? { ...b, ...updates } : b)),
       );
     },
     [api],
@@ -95,6 +147,9 @@ export function PageBlocksProvider({
         isLoading,
         loadMore,
         addBlock,
+        addChildBlock,
+        deleteBlock,
+        updateBlock,
         focusBlockId,
         setFocusBlockId,
         updateBlockContent,

@@ -16,4 +16,8 @@ export class CreateBlockDto {
   @IsString()
   @IsOptional()
   content?: string;
+
+  @IsString()
+  @IsOptional()
+  afterBlockId?: string;
 }

@@ -65,6 +65,7 @@ export class PrismaBlockRepository implements IBlockRepository {
     await this.prisma.block.update({
       where: { id: entity.id },
       data: {
+        type: entity.type as PrismaBlockType,
         content: entity.content,
         hasChildren: entity.hasChildren,
         position: entity.position,
@@ -87,6 +88,29 @@ export class PrismaBlockRepository implements IBlockRepository {
       select: { position: true },
     });
     return last?.position ?? 0;
+  }
+
+  async findSiblingAfter(
+    pageId: string,
+    parentId: string | null,
+    afterPosition: number,
+  ): Promise<Block | null> {
+    const record = await this.prisma.block.findFirst({
+      where: { pageId, parentId, position: { gt: afterPosition } },
+      orderBy: { position: 'asc' },
+    });
+    return record ? this.toDomain(record) : null;
+  }
+
+  async updateHasChildren(id: string, hasChildren: boolean): Promise<void> {
+    await this.prisma.block.update({
+      where: { id },
+      data: { hasChildren, updatedAt: new Date() },
+    });
+  }
+
+  async countChildren(parentId: string): Promise<number> {
+    return this.prisma.block.count({ where: { parentId } });
   }
 
   private toDomain(record: PrismaBlock): Block {

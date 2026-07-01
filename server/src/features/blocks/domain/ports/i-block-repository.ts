@@ -20,4 +20,11 @@ export interface IBlockRepository {
     pageId: string,
     parentId: string | null,
   ): Promise<number>;
+  findSiblingAfter(
+    pageId: string,
+    parentId: string | null,
+    afterPosition: number,
+  ): Promise<Block | null>;
+  updateHasChildren(id: string, hasChildren: boolean): Promise<void>;
+  countChildren(parentId: string): Promise<number>;
 }

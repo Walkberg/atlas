@@ -72,6 +72,7 @@ export class BlocksController {
       parentId: dto.parentId,
       type: dto.type,
       content: dto.content,
+      afterBlockId: dto.afterBlockId,
     });
     return BlockResponseDto.from(block);
   }
@@ -85,6 +86,7 @@ export class BlocksController {
     const block = await this.updateBlock.execute({
       blockId: id,
       content: dto.content,
+      type: dto.type,
     });
     return BlockResponseDto.from(block);
   }
