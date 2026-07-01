@@ -6,8 +6,8 @@ import {
   useCallback,
   useMemo,
   type ReactNode,
-} from 'react';
-import { useDatabasesApi } from './databases-api-provider';
+} from "react";
+import { useDatabasesApi } from "./databases-api-provider";
 import type {
   Database,
   DatabaseProperty,
@@ -18,7 +18,8 @@ import type {
   CellValue,
   DatabaseFilter,
   DatabaseSort,
-} from '../types';
+} from "../types";
+import { useDebouncedCallback } from "@/hooks/useDeboucedCallback";
 
 interface DatabaseContextValue {
   database: Database | null;
@@ -29,15 +30,33 @@ interface DatabaseContextValue {
   nextCursor: string | null;
   isLoading: boolean;
   error: string | null;
-  
+
   refresh: () => Promise<void>;
-  addProperty: (data: { name: string; type: PropertyType; config?: PropertyConfig }) => Promise<void>;
-  updateProperty: (id: string, data: { name?: string; type?: PropertyType; config?: PropertyConfig }) => Promise<void>;
+  addProperty: (data: {
+    name: string;
+    type: PropertyType;
+    config?: PropertyConfig;
+  }) => Promise<void>;
+  updateProperty: (
+    id: string,
+    data: { name?: string; type?: PropertyType; config?: PropertyConfig },
+  ) => Promise<void>;
   deleteProperty: (id: string) => Promise<void>;
-  updateActiveView: (data: { filters?: DatabaseFilter[]; sorts?: DatabaseSort[] }) => Promise<void>;
+  updateActiveView: (data: {
+    filters?: DatabaseFilter[];
+    sorts?: DatabaseSort[];
+  }) => Promise<void>;
   addRow: () => Promise<void>;
   loadMoreRows: () => Promise<void>;
-  updateCell: (rowId: string, propertyId: string, value: CellValue) => Promise<void>;
+  updateCell: (
+    rowId: string,
+    propertyId: string,
+    value: CellValue,
+  ) => Promise<void>;
+  updateDatabase: (data: {
+    title?: string;
+    icon?: string | null;
+  }) => Promise<void>;
 }
 
 const DatabaseContext = createContext<DatabaseContextValue | null>(null);
@@ -67,23 +86,28 @@ export function DatabaseProvider({
   const getComparableValue = useCallback(
     (row: DatabaseRow, propertyId: string) => {
       const property = properties.find((prop) => prop.id === propertyId);
-      if (!property) return '';
+      if (!property) return "";
 
       const cell = row.cells[propertyId] ?? {};
-      if (property.type === 'TITLE') {
-        return (cell.value as string | undefined) || row.page.title || '';
+      if (property.type === "TITLE") {
+        return (cell.value as string | undefined) || row.page.title || "";
       }
-      if (property.type === 'CHECKBOX') {
+      if (property.type === "CHECKBOX") {
         return Boolean(cell.checked);
       }
-      if (property.type === 'NUMBER') {
-        return typeof cell.value === 'number' ? cell.value : Number(cell.value ?? 0);
+      if (property.type === "NUMBER") {
+        return typeof cell.value === "number"
+          ? cell.value
+          : Number(cell.value ?? 0);
       }
-      if (property.type === 'SELECT') {
+      if (property.type === "SELECT") {
         const optionId = cell.optionId as string | undefined;
-        return property.config.options?.find((option) => option.id === optionId)?.label ?? '';
+        return (
+          property.config.options?.find((option) => option.id === optionId)
+            ?.label ?? ""
+        );
       }
-      return String(cell.value ?? '');
+      return String(cell.value ?? "");
     },
     [properties],
   );
@@ -96,14 +120,20 @@ export function DatabaseProvider({
       filters.every((filter) => {
         const value = getComparableValue(row, filter.propertyId);
         const normalizedValue = String(value).toLocaleLowerCase();
-        const normalizedFilter = String(filter.value ?? '').toLocaleLowerCase();
-        const isEmpty = value === null || value === undefined || normalizedValue.trim() === '';
+        const normalizedFilter = String(filter.value ?? "").toLocaleLowerCase();
+        const isEmpty =
+          value === null ||
+          value === undefined ||
+          normalizedValue.trim() === "";
 
-        if (filter.operator === 'isEmpty') return isEmpty;
-        if (filter.operator === 'isNotEmpty') return !isEmpty;
-        if (filter.operator === 'equals') return normalizedValue === normalizedFilter;
-        if (filter.operator === 'notEquals') return normalizedValue !== normalizedFilter;
-        if (filter.operator === 'contains') return normalizedValue.includes(normalizedFilter);
+        if (filter.operator === "isEmpty") return isEmpty;
+        if (filter.operator === "isNotEmpty") return !isEmpty;
+        if (filter.operator === "equals")
+          return normalizedValue === normalizedFilter;
+        if (filter.operator === "notEquals")
+          return normalizedValue !== normalizedFilter;
+        if (filter.operator === "contains")
+          return normalizedValue.includes(normalizedFilter);
         return true;
       }),
     );
@@ -112,17 +142,21 @@ export function DatabaseProvider({
       for (const sort of sorts) {
         const left = getComparableValue(a, sort.propertyId);
         const right = getComparableValue(b, sort.propertyId);
-        const modifier = sort.direction === 'asc' ? 1 : -1;
+        const modifier = sort.direction === "asc" ? 1 : -1;
 
-        if (typeof left === 'number' && typeof right === 'number') {
+        if (typeof left === "number" && typeof right === "number") {
           if (left !== right) return (left - right) * modifier;
           continue;
         }
 
-        const comparison = String(left).localeCompare(String(right), undefined, {
-          numeric: true,
-          sensitivity: 'base',
-        });
+        const comparison = String(left).localeCompare(
+          String(right),
+          undefined,
+          {
+            numeric: true,
+            sensitivity: "base",
+          },
+        );
         if (comparison !== 0) return comparison * modifier;
       }
       return a.position - b.position;
@@ -139,7 +173,7 @@ export function DatabaseProvider({
       setRows(data.rows.items);
       setNextCursor(data.rows.nextCursor);
     } catch {
-      setError('Failed to load database');
+      setError("Failed to load database");
     } finally {
       setIsLoading(false);
     }
@@ -149,12 +183,19 @@ export function DatabaseProvider({
     refresh();
   }, [refresh]);
 
-  const addProperty = async (data: { name: string; type: PropertyType; config?: PropertyConfig }) => {
+  const addProperty = async (data: {
+    name: string;
+    type: PropertyType;
+    config?: PropertyConfig;
+  }) => {
     const prop = await api.addProperty(databaseId, data);
     setProperties((prev) => [...prev, prop]);
   };
 
-  const updateProperty = async (id: string, data: { name?: string; type?: PropertyType; config?: PropertyConfig }) => {
+  const updateProperty = async (
+    id: string,
+    data: { name?: string; type?: PropertyType; config?: PropertyConfig },
+  ) => {
     const prop = await api.updateProperty(id, data);
     setProperties((prev) => prev.map((p) => (p.id === id ? prop : p)));
   };
@@ -164,7 +205,10 @@ export function DatabaseProvider({
     setProperties((prev) => prev.filter((p) => p.id !== id));
   };
 
-  const updateActiveView = async (data: { filters?: DatabaseFilter[]; sorts?: DatabaseSort[] }) => {
+  const updateActiveView = async (data: {
+    filters?: DatabaseFilter[];
+    sorts?: DatabaseSort[];
+  }) => {
     if (!activeView) return;
 
     const updatedView: DatabaseView = {
@@ -178,7 +222,9 @@ export function DatabaseProvider({
       return;
     }
 
-    setViews((prev) => prev.map((item) => (item.id === activeView.id ? updatedView : item)));
+    setViews((prev) =>
+      prev.map((item) => (item.id === activeView.id ? updatedView : item)),
+    );
 
     try {
       await api.updateView(activeView.id, data);
@@ -196,7 +242,7 @@ export function DatabaseProvider({
       id: rowId,
       pageId: pageId,
       position: (rows[rows.length - 1]?.position ?? 0) + 1,
-      page: { id: pageId, title: '', icon: null },
+      page: { id: pageId, title: "", icon: null },
       cells: {},
     };
     setRows((prev) => [...prev, newRow]);
@@ -214,14 +260,18 @@ export function DatabaseProvider({
     }
   };
 
-  const updateCell = async (rowId: string, propertyId: string, value: CellValue) => {
+  const updateCell = async (
+    rowId: string,
+    propertyId: string,
+    value: CellValue,
+  ) => {
     // Optimistic update
     setRows((prev) =>
       prev.map((row) =>
         row.id === rowId
           ? { ...row, cells: { ...row.cells, [propertyId]: value } }
-          : row
-      )
+          : row,
+      ),
     );
     try {
       await api.updateCell(rowId, propertyId, value);
@@ -230,6 +280,24 @@ export function DatabaseProvider({
       refresh();
       throw err;
     }
+  };
+
+  const debouncedUpdateDatabase = useDebouncedCallback(
+    async (data: { title?: string; icon?: string | null }) => {
+      if (!database) return;
+
+      await api.updateDatabase(database.id, data);
+    },
+    500,
+  );
+
+  const updateDatabase = async (data: {
+    title?: string;
+    icon?: string | null;
+  }) => {
+    if (!database) return;
+    debouncedUpdateDatabase({ ...data });
+    setDatabase(() => ({ ...database, ...data }));
   };
 
   return (
@@ -251,6 +319,7 @@ export function DatabaseProvider({
         addRow,
         loadMoreRows,
         updateCell,
+        updateDatabase,
       }}
     >
       {children}
@@ -260,6 +329,6 @@ export function DatabaseProvider({
 
 export function useDatabase(): DatabaseContextValue {
   const ctx = useContext(DatabaseContext);
-  if (!ctx) throw new Error('useDatabase must be used inside DatabaseProvider');
+  if (!ctx) throw new Error("useDatabase must be used inside DatabaseProvider");
   return ctx;
 }

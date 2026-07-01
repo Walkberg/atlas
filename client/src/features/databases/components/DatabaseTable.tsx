@@ -1,10 +1,18 @@
-import { DatabaseTableHeader } from './DatabaseTableHeader';
-import { DatabaseTableRow } from './DatabaseTableRow';
-import { DatabaseViewControls } from './DatabaseViewControls';
-import { useDatabase } from '../providers/database-provider';
+import { DatabaseTableHeader } from "./DatabaseTableHeader";
+import { DatabaseTableRow } from "./DatabaseTableRow";
+import { DatabaseViewControls } from "./DatabaseViewControls";
+import { useDatabase } from "../providers/database-provider";
 
 export function DatabaseTable() {
-  const { database, properties, rows, addRow, isLoading, nextCursor, loadMoreRows } = useDatabase();
+  const {
+    database,
+    properties,
+    rows,
+    addRow,
+    isLoading,
+    nextCursor,
+    loadMoreRows,
+  } = useDatabase();
 
   if (isLoading && !database) {
     return <div className="p-4 text-muted-foreground">Chargement...</div>;
@@ -18,7 +26,11 @@ export function DatabaseTable() {
           <DatabaseTableHeader />
           <tbody>
             {rows.map((row) => (
-              <DatabaseTableRow key={row.id} row={row} properties={properties} />
+              <DatabaseTableRow
+                key={row.id}
+                row={row}
+                properties={properties}
+              />
             ))}
             {rows.length === 0 && (
               <tr>
@@ -46,7 +58,7 @@ export function DatabaseTable() {
             disabled={isLoading}
             className="text-sm font-medium text-blue-600 hover:text-blue-800 px-2 py-1"
           >
-            {isLoading ? 'Chargement...' : 'Charger plus'}
+            {isLoading ? "Chargement..." : "Charger plus"}
           </button>
         )}
       </div>

@@ -1,6 +1,13 @@
-import { useState } from 'react';
-import { ArrowDownAZ, ArrowUpAZ, Filter, ListFilter, Plus, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { useState } from "react";
+import {
+  ArrowDownAZ,
+  ArrowUpAZ,
+  Filter,
+  ListFilter,
+  Plus,
+  X,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -8,29 +15,33 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from '@/components/ui/command';
-import { Input } from '@/components/ui/input';
+} from "@/components/ui/command";
+import { Input } from "@/components/ui/input";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from '@/components/ui/popover';
-import { useDatabase } from '../providers/database-provider';
+} from "@/components/ui/popover";
+import { useDatabase } from "../providers/database-provider";
 import type {
   DatabaseFilter,
   DatabaseFilterOperator,
   DatabaseProperty,
   DatabaseSort,
   DatabaseSortDirection,
-} from '../types';
-import { PROPERTY_TYPES } from './PropertyMenu';
+} from "../types";
+import { PROPERTY_TYPES } from "./PropertyMenu";
+import { DatabaseLabelUpdater } from "./DatabaseLabelUpdater";
 
-const FILTER_OPERATORS: Array<{ value: DatabaseFilterOperator; label: string }> = [
-  { value: 'equals', label: 'Egal a' },
-  { value: 'notEquals', label: 'Different de' },
-  { value: 'contains', label: 'Contient' },
-  { value: 'isEmpty', label: 'Vide' },
-  { value: 'isNotEmpty', label: 'Non vide' },
+const FILTER_OPERATORS: Array<{
+  value: DatabaseFilterOperator;
+  label: string;
+}> = [
+  { value: "equals", label: "Egal a" },
+  { value: "notEquals", label: "Different de" },
+  { value: "contains", label: "Contient" },
+  { value: "isEmpty", label: "Vide" },
+  { value: "isNotEmpty", label: "Non vide" },
 ];
 
 const makeId = () =>
@@ -45,24 +56,33 @@ function PropertyPicker({
   selectedPropertyId: string;
   onSelect: (propertyId: string) => void;
 }) {
-  const selectedProperty = properties.find((property) => property.id === selectedPropertyId);
+  const selectedProperty = properties.find(
+    (property) => property.id === selectedPropertyId,
+  );
   const [open, setOpen] = useState(false);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" className="w-full justify-start">
-          <span className="truncate">{selectedProperty?.name ?? 'Propriete'}</span>
+          <span className="truncate">
+            {selectedProperty?.name ?? "Propriete"}
+          </span>
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-64 p-1" align="start">
         <Command>
-          <CommandInput placeholder="Choisir une propriete..." className="h-8" />
+          <CommandInput
+            placeholder="Choisir une propriete..."
+            className="h-8"
+          />
           <CommandList>
             <CommandEmpty>Aucune propriete.</CommandEmpty>
             <CommandGroup>
               {properties.map((property) => {
-                const propertyType = PROPERTY_TYPES.find((type) => type.value === property.type);
+                const propertyType = PROPERTY_TYPES.find(
+                  (type) => type.value === property.type,
+                );
                 const Icon = propertyType?.icon;
 
                 return (
@@ -94,17 +114,17 @@ function FilterValueInput({
 }: {
   filter: DatabaseFilter;
   property: DatabaseProperty | undefined;
-  onChange: (value: DatabaseFilter['value']) => void;
+  onChange: (value: DatabaseFilter["value"]) => void;
 }) {
-  if (filter.operator === 'isEmpty' || filter.operator === 'isNotEmpty') {
+  if (filter.operator === "isEmpty" || filter.operator === "isNotEmpty") {
     return <div className="h-8" />;
   }
 
-  if (property?.type === 'CHECKBOX') {
+  if (property?.type === "CHECKBOX") {
     return (
       <select
         value={String(filter.value ?? false)}
-        onChange={(event) => onChange(event.target.value === 'true')}
+        onChange={(event) => onChange(event.target.value === "true")}
         className="h-8 rounded-md border bg-background px-2 text-sm outline-none"
       >
         <option value="true">Coche</option>
@@ -113,22 +133,26 @@ function FilterValueInput({
     );
   }
 
-  if (property?.type === 'NUMBER') {
+  if (property?.type === "NUMBER") {
     return (
       <Input
         type="number"
-        value={filter.value === null ? '' : String(filter.value)}
-        onChange={(event) => onChange(event.target.value === '' ? null : Number(event.target.value))}
+        value={filter.value === null ? "" : String(filter.value)}
+        onChange={(event) =>
+          onChange(
+            event.target.value === "" ? null : Number(event.target.value),
+          )
+        }
         className="h-8"
         placeholder="Valeur"
       />
     );
   }
 
-  if (property?.type === 'SELECT') {
+  if (property?.type === "SELECT") {
     return (
       <select
-        value={String(filter.value ?? '')}
+        value={String(filter.value ?? "")}
         onChange={(event) => onChange(event.target.value)}
         className="h-8 rounded-md border bg-background px-2 text-sm outline-none"
       >
@@ -144,7 +168,7 @@ function FilterValueInput({
 
   return (
     <Input
-      value={String(filter.value ?? '')}
+      value={String(filter.value ?? "")}
       onChange={(event) => onChange(event.target.value)}
       className="h-8"
       placeholder="Valeur"
@@ -174,8 +198,8 @@ export function DatabaseViewControls() {
       {
         id: makeId(),
         propertyId: firstProperty.id,
-        operator: 'contains',
-        value: '',
+        operator: "contains",
+        value: "",
       },
     ]);
   };
@@ -187,24 +211,30 @@ export function DatabaseViewControls() {
       {
         id: makeId(),
         propertyId: firstProperty.id,
-        direction: 'asc',
+        direction: "asc",
       },
     ]);
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-x border-t rounded-t-md bg-background px-2 py-2">
+    <div className="flex flex-row  items-center gap-2 border-x border-t rounded-t-md bg-background px-2 py-2">
+      <DatabaseLabelUpdater />
       <Popover>
         <PopoverTrigger asChild>
           <Button variant="outline" size="sm" aria-label="Filtrer les lignes">
             <Filter className="size-4" />
             <span>Filtrer</span>
             {filters.length > 0 && (
-              <span className="ml-1 rounded bg-muted px-1.5 text-xs">{filters.length}</span>
+              <span className="ml-1 rounded bg-muted px-1.5 text-xs">
+                {filters.length}
+              </span>
             )}
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-[min(36rem,calc(100vw-2rem))] gap-3" align="start">
+        <PopoverContent
+          className="w-[min(36rem,calc(100vw-2rem))] gap-3"
+          align="start"
+        >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 font-medium">
               <ListFilter className="size-4" />
@@ -223,17 +253,24 @@ export function DatabaseViewControls() {
           ) : (
             <div className="flex flex-col gap-2">
               {filters.map((filter) => {
-                const property = properties.find((item) => item.id === filter.propertyId);
+                const property = properties.find(
+                  (item) => item.id === filter.propertyId,
+                );
 
                 return (
-                  <div key={filter.id} className="grid gap-2 sm:grid-cols-[1fr_9rem_1fr_2rem]">
+                  <div
+                    key={filter.id}
+                    className="grid gap-2 sm:grid-cols-[1fr_9rem_1fr_2rem]"
+                  >
                     <PropertyPicker
                       properties={properties}
                       selectedPropertyId={filter.propertyId}
                       onSelect={(propertyId) =>
                         setFilters(
                           filters.map((item) =>
-                            item.id === filter.id ? { ...item, propertyId } : item,
+                            item.id === filter.id
+                              ? { ...item, propertyId }
+                              : item,
                           ),
                         )
                       }
@@ -246,7 +283,8 @@ export function DatabaseViewControls() {
                             item.id === filter.id
                               ? {
                                   ...item,
-                                  operator: event.target.value as DatabaseFilterOperator,
+                                  operator: event.target
+                                    .value as DatabaseFilterOperator,
                                 }
                               : item,
                           ),
@@ -275,7 +313,11 @@ export function DatabaseViewControls() {
                       variant="ghost"
                       size="icon-sm"
                       aria-label="Supprimer le filtre"
-                      onClick={() => setFilters(filters.filter((item) => item.id !== filter.id))}
+                      onClick={() =>
+                        setFilters(
+                          filters.filter((item) => item.id !== filter.id),
+                        )
+                      }
                     >
                       <X className="size-4" />
                     </Button>
@@ -293,11 +335,16 @@ export function DatabaseViewControls() {
             <ArrowDownAZ className="size-4" />
             <span>Trier</span>
             {sorts.length > 0 && (
-              <span className="ml-1 rounded bg-muted px-1.5 text-xs">{sorts.length}</span>
+              <span className="ml-1 rounded bg-muted px-1.5 text-xs">
+                {sorts.length}
+              </span>
             )}
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-[min(32rem,calc(100vw-2rem))] gap-3" align="start">
+        <PopoverContent
+          className="w-[min(32rem,calc(100vw-2rem))] gap-3"
+          align="start"
+        >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 font-medium">
               <ArrowUpAZ className="size-4" />
@@ -316,7 +363,10 @@ export function DatabaseViewControls() {
           ) : (
             <div className="flex flex-col gap-2">
               {sorts.map((sort) => (
-                <div key={sort.id} className="grid gap-2 sm:grid-cols-[1fr_9rem_2rem]">
+                <div
+                  key={sort.id}
+                  className="grid gap-2 sm:grid-cols-[1fr_9rem_2rem]"
+                >
                   <PropertyPicker
                     properties={properties}
                     selectedPropertyId={sort.propertyId}
@@ -336,7 +386,8 @@ export function DatabaseViewControls() {
                           item.id === sort.id
                             ? {
                                 ...item,
-                                direction: event.target.value as DatabaseSortDirection,
+                                direction: event.target
+                                  .value as DatabaseSortDirection,
                               }
                             : item,
                         ),
@@ -351,7 +402,9 @@ export function DatabaseViewControls() {
                     variant="ghost"
                     size="icon-sm"
                     aria-label="Supprimer le tri"
-                    onClick={() => setSorts(sorts.filter((item) => item.id !== sort.id))}
+                    onClick={() =>
+                      setSorts(sorts.filter((item) => item.id !== sort.id))
+                    }
                   >
                     <X className="size-4" />
                   </Button>
