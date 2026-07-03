@@ -132,6 +132,10 @@ export class HttpDatabasesApi implements DatabasesApi {
     await this.http.patch(`/rows/${rowId}/cells/${propertyId}`, { value });
   }
 
+  async updateRowPosition(rowId: string, position: number): Promise<void> {
+    await this.http.patch(`/rows/${rowId}/position`, { position });
+  }
+
   async addSelectOption(
     propertyId: string,
     data: { label: string; color?: string },

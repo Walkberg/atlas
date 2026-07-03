@@ -56,6 +56,19 @@ interface DatabaseContextValue {
     propertyId: string,
     value: CellValue,
   ) => Promise<void>;
+  updateRowPosition: (rowId: string, position: number) => Promise<void>;
+  /**
+   * Atomically move a row: change its grouping-cell value (when moving across
+   * columns) AND its position in a single state update. This is the DnD move
+   * primitive — used so React commits the new DOM location synchronously and
+   * we can suspend/resume dnd-kit's cleanup around it without races.
+   */
+  moveRow: (params: {
+    rowId: string;
+    position: number;
+    propertyId?: string;
+    value?: CellValue;
+  }) => Promise<void>;
   updateDatabase: (data: {
     title?: string;
     icon?: string | null;
@@ -323,6 +336,55 @@ export function DatabaseProvider({
     }
   };
 
+  const updateRowPosition = async (rowId: string, position: number) => {
+    // Optimistic update
+    setRows((prev) =>
+      prev.map((row) => (row.id === rowId ? { ...row, position } : row)),
+    );
+    try {
+      await api.updateRowPosition(rowId, position);
+    } catch (err) {
+      refresh();
+      throw err;
+    }
+  };
+
+  const moveRow = async ({
+    rowId,
+    position,
+    propertyId,
+    value,
+  }: {
+    rowId: string;
+    position: number;
+    propertyId?: string;
+    value?: CellValue;
+  }) => {
+    // Single synchronous state update covering BOTH the column change and the
+    // new position. This is important for dnd-kit: it lets us flush React's
+    // commit once and resume dnd-kit cleanup without fighting over the DOM.
+    setRows((prev) =>
+      prev.map((row) => {
+        if (row.id !== rowId) return row;
+        const nextCells =
+          propertyId !== undefined && value !== undefined
+            ? { ...row.cells, [propertyId]: value }
+            : row.cells;
+        return { ...row, position, cells: nextCells };
+      }),
+    );
+
+    try {
+      if (propertyId !== undefined && value !== undefined) {
+        await api.updateCell(rowId, propertyId, value);
+      }
+      await api.updateRowPosition(rowId, position);
+    } catch (err) {
+      refresh();
+      throw err;
+    }
+  };
+
   const debouncedUpdateDatabase = useDebouncedCallback(
     async (data: { title?: string; icon?: string | null }) => {
       if (!database) return;
@@ -429,6 +491,8 @@ export function DatabaseProvider({
         addRow,
         loadMoreRows,
         updateCell,
+        updateRowPosition,
+        moveRow,
         updateDatabase,
         addSelectOption,
         updateSelectOption,

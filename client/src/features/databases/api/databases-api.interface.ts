@@ -59,6 +59,8 @@ export interface DatabasesApi {
     value: CellValue,
   ): Promise<void>;
 
+  updateRowPosition(rowId: string, position: number): Promise<void>;
+
   addSelectOption(
     propertyId: string,
     data: { label: string; color?: string },
