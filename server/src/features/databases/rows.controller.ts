@@ -1,10 +1,24 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseFilters, UsePipes, ValidationPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseFilters,
+  UsePipes,
+  ValidationPipe,
+} from '@nestjs/common';
 import { DomainExceptionFilter } from '../../common/filters/domain-exception.filter';
 import { CreateRowUseCase } from './application/use-cases/create-row.usecase';
 import { ListRowsUseCase } from './application/use-cases/list-rows.usecase';
 import { DeleteRowUseCase } from './application/use-cases/delete-row.usecase';
 import { UpdateCellUseCase } from './application/use-cases/update-cell.usecase';
+import { UpdateRowPositionUseCase } from './application/use-cases/update-row-position.usecase';
 import { UpdateCellDto } from './dto/requests/update-cell.dto';
+import { UpdateRowPositionDto } from './dto/requests/update-row-position.dto';
 import { RowResponseDto } from './dto/responses/row.response.dto';
 
 @Controller()
@@ -16,10 +30,13 @@ export class RowsController {
     private readonly listRows: ListRowsUseCase,
     private readonly deleteRow: DeleteRowUseCase,
     private readonly updateCell: UpdateCellUseCase,
+    private readonly updateRowPosition: UpdateRowPositionUseCase,
   ) {}
 
   @Post('databases/:id/rows')
-  async create(@Param('id') databaseId: string): Promise<{ rowId: string; pageId: string }> {
+  async create(
+    @Param('id') databaseId: string,
+  ): Promise<{ rowId: string; pageId: string }> {
     return this.createRow.execute({ databaseId });
   }
 
@@ -53,6 +70,15 @@ export class RowsController {
     @Body() dto: UpdateCellDto,
   ): Promise<{ success: boolean }> {
     await this.updateCell.execute({ rowId, propertyId, value: dto.value });
+    return { success: true };
+  }
+
+  @Patch('rows/:id/position')
+  async updatePosition(
+    @Param('id') id: string,
+    @Body() dto: UpdateRowPositionDto,
+  ): Promise<{ success: boolean }> {
+    await this.updateRowPosition.execute({ rowId: id, position: dto.position });
     return { success: true };
   }
 }

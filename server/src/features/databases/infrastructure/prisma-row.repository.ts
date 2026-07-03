@@ -110,6 +110,13 @@ export class PrismaRowRepository implements IRowRepository {
     });
   }
 
+  async updatePosition(id: string, position: number): Promise<void> {
+    await this.prisma.databaseRow.update({
+      where: { id },
+      data: { position, updatedAt: new Date() },
+    });
+  }
+
   async saveCell(cell: DatabaseCell): Promise<void> {
     await this.prisma.databaseCell.create({
       data: {

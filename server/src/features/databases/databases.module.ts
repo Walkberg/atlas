@@ -31,6 +31,7 @@ import { ListDatabasesUseCase } from './application/use-cases/list-databases.use
 import { CreateSelectOptionUseCase } from './application/use-cases/create-select-option.usecase';
 import { UpdateSelectOptionUseCase } from './application/use-cases/update-select-option.usecase';
 import { DeleteSelectOptionUseCase } from './application/use-cases/delete-select-option.usecase';
+import { UpdateRowPositionUseCase } from './application/use-cases/update-row-position.usecase';
 
 @Module({
   imports: [PagesModule], // We need CreatePageUseCase and UpdatePageTitleUseCase
@@ -65,6 +66,7 @@ import { DeleteSelectOptionUseCase } from './application/use-cases/delete-select
     CreateSelectOptionUseCase,
     UpdateSelectOptionUseCase,
     DeleteSelectOptionUseCase,
+    UpdateRowPositionUseCase,
   ],
 })
 export class DatabasesModule {}

@@ -28,6 +28,7 @@ export interface IRowRepository {
   getMaxPosition(databaseId: string): Promise<number>;
   save(row: DatabaseRow): Promise<void>;
   delete(id: string): Promise<void>;
+  updatePosition(id: string, position: number): Promise<void>;
   // Cells
   saveCell(cell: DatabaseCell): Promise<void>;
   upsertCell(
