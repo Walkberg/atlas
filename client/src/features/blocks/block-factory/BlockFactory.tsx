@@ -32,7 +32,6 @@ export function BlockFactory({
       >
         <GripVertical size={16} />
       </div>
-
       <Component
         block={block}
         onEnter={onEnter}
