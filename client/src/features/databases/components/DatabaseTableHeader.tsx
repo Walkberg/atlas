@@ -3,7 +3,7 @@ import type { PropertyType } from '../types';
 import { useDatabase } from '../providers/database-provider';
 import { PropertyMenu, PROPERTY_TYPES } from './PropertyMenu';
 
-export function DatabaseTableHeader() {
+export function DatabaseTableHeader({ showHandleColumn = true }: { showHandleColumn?: boolean }) {
   const { properties, addProperty, updateProperty, deleteProperty } = useDatabase();
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [editingPropId, setEditingPropId] = useState<string | null>(null);
@@ -19,6 +19,7 @@ export function DatabaseTableHeader() {
   return (
     <thead>
       <tr className="border-b bg-muted/30">
+        {showHandleColumn && <th className="w-8 border-r" />}
         {properties.map((prop) => {
           const pt = PROPERTY_TYPES.find((p) => p.value === prop.type);
           const Icon = pt?.icon;
