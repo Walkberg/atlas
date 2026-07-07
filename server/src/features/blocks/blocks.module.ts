@@ -7,6 +7,7 @@ import { ListPageBlocksUseCase } from './application/use-cases/list-page-blocks.
 import { ListBlockChildrenUseCase } from './application/use-cases/list-block-children.usecase';
 import { UpdateBlockUseCase } from './application/use-cases/update-block.usecase';
 import { DeleteBlockUseCase } from './application/use-cases/delete-block.usecase';
+import { MoveBlockUseCase } from './application/use-cases/move-block.usecase';
 
 @Module({
   controllers: [BlocksController],
@@ -17,6 +18,7 @@ import { DeleteBlockUseCase } from './application/use-cases/delete-block.usecase
     ListBlockChildrenUseCase,
     UpdateBlockUseCase,
     DeleteBlockUseCase,
+    MoveBlockUseCase,
   ],
 })
 export class BlocksModule {}

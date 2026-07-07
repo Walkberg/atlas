@@ -25,6 +25,17 @@ interface PageBlocksState {
     id: string,
     updates: { content?: string; type?: BlockType },
   ) => Promise<void>;
+  /**
+   * Reorders a block optimistically using the caller-computed `ordered` list,
+   * then persists the new position to the server via `beforeId`/`afterId`.
+   * On error we only log — the next refresh re-syncs from the server.
+   */
+  moveBlock: (
+    id: string,
+    ordered: Block[],
+    beforeId: string | null,
+    afterId: string | null,
+  ) => Promise<void>;
   focusBlockId: string | null;
   setFocusBlockId: (id: string | null) => void;
   updateBlockContent: (id: string, content: string) => Promise<void>;
@@ -139,6 +150,29 @@ export function PageBlocksProvider({
     [api],
   );
 
+  const moveBlock = useCallback(
+    async (
+      id: string,
+      ordered: Block[],
+      beforeId: string | null,
+      afterId: string | null,
+    ) => {
+      // Optimistic: caller already computed the target order.
+      setBlocks(ordered);
+      try {
+        const updated = await api.move(id, { beforeId, afterId });
+        // Keep the server-assigned position in sync (idempotent if unchanged).
+        setBlocks((prev) =>
+          prev.map((b) => (b.id === id ? { ...b, position: updated.position } : b)),
+        );
+      } catch (err) {
+        // No rollback: the next page load re-syncs from the server source of truth.
+        console.error("Failed to move block", id, err);
+      }
+    },
+    [api],
+  );
+
   return (
     <PageBlocksContext.Provider
       value={{
@@ -150,6 +184,7 @@ export function PageBlocksProvider({
         addChildBlock,
         deleteBlock,
         updateBlock,
+        moveBlock,
         focusBlockId,
         setFocusBlockId,
         updateBlockContent,

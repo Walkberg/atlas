@@ -54,4 +54,9 @@ export class Block {
     this.type = type;
     this.updatedAt = new Date();
   }
+
+  moveTo(position: number) {
+    this.position = position;
+    this.updatedAt = new Date();
+  }
 }

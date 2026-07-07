@@ -1,6 +1,6 @@
 import type { AxiosInstance } from "axios";
 import api from "@/app/api";
-import type { BlocksApi } from "./blocks-api.interface";
+import type { BlocksApi, MoveBlockDto } from "./blocks-api.interface";
 import type {
   Block,
   BlockCursorPage,
@@ -43,6 +43,11 @@ export class HttpBlocksApi implements BlocksApi {
 
   async update(id: string, data: UpdateBlockDto): Promise<Block> {
     const res = await this.http.patch<Block>(`/blocks/${id}`, data);
+    return res.data;
+  }
+
+  async move(id: string, data: MoveBlockDto): Promise<Block> {
+    const res = await this.http.patch<Block>(`/blocks/${id}/move`, data);
     return res.data;
   }
 

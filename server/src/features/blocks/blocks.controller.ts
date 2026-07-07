@@ -17,8 +17,10 @@ import { ListPageBlocksUseCase } from './application/use-cases/list-page-blocks.
 import { ListBlockChildrenUseCase } from './application/use-cases/list-block-children.usecase';
 import { UpdateBlockUseCase } from './application/use-cases/update-block.usecase';
 import { DeleteBlockUseCase } from './application/use-cases/delete-block.usecase';
+import { MoveBlockUseCase } from './application/use-cases/move-block.usecase';
 import { CreateBlockDto } from './dto/requests/create-block.dto';
 import { UpdateBlockDto } from './dto/requests/update-block.dto';
+import { MoveBlockDto } from './dto/requests/move-block.dto';
 import {
   BlockResponseDto,
   BlockCursorListResponseDto,
@@ -35,6 +37,7 @@ export class BlocksController {
     private readonly listBlockChildren: ListBlockChildrenUseCase,
     private readonly updateBlock: UpdateBlockUseCase,
     private readonly deleteBlock: DeleteBlockUseCase,
+    private readonly moveBlock: MoveBlockUseCase,
   ) {}
 
   // GET /pages/:id/blocks?cursor=xxx&limit=50
@@ -73,6 +76,20 @@ export class BlocksController {
       type: dto.type,
       content: dto.content,
       afterBlockId: dto.afterBlockId,
+    });
+    return BlockResponseDto.from(block);
+  }
+
+  // PATCH /blocks/:id/move
+  @Patch('blocks/:id/move')
+  async move(
+    @Param('id') id: string,
+    @Body() dto: MoveBlockDto,
+  ): Promise<BlockResponseDto> {
+    const block = await this.moveBlock.execute({
+      blockId: id,
+      beforeId: dto.beforeId,
+      afterId: dto.afterId,
     });
     return BlockResponseDto.from(block);
   }

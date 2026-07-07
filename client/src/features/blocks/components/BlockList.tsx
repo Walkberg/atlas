@@ -1,9 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
+import { DragDropProvider } from "@dnd-kit/react";
+import { isSortable } from "@dnd-kit/react/sortable";
 import { useBlocksApi } from "../providers/blocks-api-provider";
 import { usePageBlocks } from "../providers/page-blocks-provider";
 import { BlockFactory } from "../block-factory/BlockFactory";
 import { BlockInserter } from "./BlockInserter";
+import { SortableBlockItem } from "./SortableBlockItem";
+import type { BlockDragData } from "./types";
+import { useBlockReorder } from "../hooks/useBlockReorder";
 import { BlockType, type Block } from "../types";
+
+// Drag handle attachment point. Reused at the root and list-parent levels.
+type DragHandleRef = (el: HTMLElement | null) => void;
 
 // ── helpers ────────────────────────────────────────────────────────────────────
 function isListType(block: Block) {
@@ -18,6 +27,10 @@ interface RecursiveBlockProps {
   onEnter?: () => void;
   onBackspaceEmpty?: () => void;
   onSlashCommand?: (type: BlockType) => void;
+  /** Drag handle attachment point, forwarded to the root BlockFactory. */
+  dragHandleRef?: DragHandleRef;
+  /** Reduces opacity while the block is being dragged. */
+  isDragging?: boolean;
 }
 
 function RecursiveBlock({
@@ -25,6 +38,8 @@ function RecursiveBlock({
   onEnter,
   onBackspaceEmpty,
   onSlashCommand,
+  dragHandleRef,
+  isDragging = false,
 }: RecursiveBlockProps) {
   const api = useBlocksApi();
   const { setFocusBlockId } = usePageBlocks();
@@ -120,6 +135,8 @@ function RecursiveBlock({
             block={block}
             onEnter={handleParentEnter}
             onBackspaceEmpty={handleListParentBackspace}
+            dragHandleRef={dragHandleRef}
+            isDragging={isDragging}
           />
         )}
         {/* Children are the real visible list items */}
@@ -137,12 +154,14 @@ function RecursiveBlock({
 
   // ── Default (non-list) rendering ────────────────────────────────────────────
   return (
-    <div>
+    <div className={isDragging ? "opacity-50" : undefined}>
       <BlockFactory
         block={block}
         onEnter={handleParentEnter}
         onBackspaceEmpty={onBackspaceEmpty}
         onSlashCommand={onSlashCommand}
+        dragHandleRef={dragHandleRef}
+        isDragging={isDragging}
       />
       {children.length > 0 && (
         <div className="ml-4">
@@ -168,6 +187,21 @@ interface BlockListProps {
   loadMore: () => Promise<void>;
 }
 
+// Drag-end event shape we care about. `suspend()` lets us pause dnd-kit's DOM
+// cleanup until React has committed the moved node's new location, avoiding the
+// "removeChild ... not a child of this node" conflict. Same trick as
+// `DatabaseTable`.
+interface DragEndEvent {
+  canceled: boolean;
+  operation: {
+    source: { data?: unknown } | null;
+    target: { data?: unknown; type?: unknown; index?: number } | null;
+  };
+  suspend?: () => { resume: () => void; abort: () => void };
+}
+
+const BLOCK_GROUP = "page-blocks";
+
 export function BlockList({
   blocks,
   isLoading,
@@ -176,6 +210,7 @@ export function BlockList({
 }: BlockListProps) {
   const { addBlock, addChildBlock, deleteBlock, updateBlock, setFocusBlockId } =
     usePageBlocks();
+  const handleReorder = useBlockReorder();
 
   // Enter on a root block → new TEXT block inserted immediately after
   const handleRootEnter = useCallback(
@@ -230,18 +265,63 @@ export function BlockList({
     [nextCursor, isLoading, loadMore],
   );
 
+  const onDragEnd = useCallback(
+    (event: DragEndEvent) => {
+      if (event.canceled) return;
+
+      const source = event.operation.source;
+      const target = event.operation.target;
+      if (!source) return;
+
+      const sourceData = source.data as BlockDragData | undefined;
+      if (!sourceData) return;
+
+      // Resolve drop target index against the list excluding the source, the
+      // same convention the database table view uses.
+      let targetIndex: number | null = null;
+      if (target && isSortable(target)) {
+        const sourceIdx = blocks.findIndex((b) => b.id === sourceData.blockId);
+        const dropIdx = target.index ?? 0;
+        // dnd-kit reports the target index in the full (source-inclusive) list;
+        // shift it down by one when the source was above the target so it lands
+        // in the right slot once removed.
+        targetIndex =
+          sourceIdx !== -1 && sourceIdx < dropIdx ? dropIdx - 1 : dropIdx;
+      }
+
+      const controller = event.suspend?.();
+      flushSync(() => {
+        void handleReorder(blocks, sourceData.blockId, targetIndex);
+      });
+      controller?.resume();
+    },
+    [blocks, handleReorder],
+  );
+
   return (
     <div className="flex-1 overflow-y-auto px-16 py-8" onScroll={handleScroll}>
-      {blocks.map((block) => (
-        <RecursiveBlock
-          key={block.id}
-          block={block}
-          onEnter={handleRootEnter(block)}
-          onBackspaceEmpty={handleRootBackspaceEmpty(block)}
-          // Only offer slash-convert for non-list root blocks
-          onSlashCommand={handleConvertBlock(block)}
-        />
-      ))}
+      <DragDropProvider onDragEnd={onDragEnd}>
+        {blocks.map((block, index) => (
+          <SortableBlockItem
+            key={block.id}
+            block={block}
+            index={index}
+            group={BLOCK_GROUP}
+          >
+            {({ handleRef, isDragging }) => (
+              <RecursiveBlock
+                block={block}
+                dragHandleRef={handleRef}
+                isDragging={isDragging}
+                onEnter={handleRootEnter(block)}
+                onBackspaceEmpty={handleRootBackspaceEmpty(block)}
+                // Only offer slash-convert for non-list root blocks
+                onSlashCommand={handleConvertBlock(block)}
+              />
+            )}
+          </SortableBlockItem>
+        ))}
+      </DragDropProvider>
       <BlockInserter />
       {isLoading && (
         <p className="text-xs text-neutral-400 mt-4">Chargement…</p>
